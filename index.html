@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="برنامه امتحانات">
+  <title>برنامه امتحانات | Exam Focus</title>
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      /* Light Theme */
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #94a3b8;
+      --border: #e2e8f0;
+      --shadow: rgba(15, 23, 42, 0.08);
+      
+      /* Accent Colors */
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #06b6d4;
+      
+      /* Gradients */
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      
+      /* Timer States */
+      --timer-focus: #6366f1;
+      --timer-short: #10b981;
+      --timer-long: #8b5cf6;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #64748b;
+      --border: #334155;
+      --shadow: rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    [data-theme="dark"] .app-header {
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .icon-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 24px 0 100px;
+      min-height: calc(100vh - 72px);
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.3s;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: all 0.3s;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 16px var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      opacity: 0.3;
+      margin-bottom: 8px;
+    }
+
+    /* Exam Cards */
+    .exams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .exam-card {
+      background: var(--bg-secondary);
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .exam-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+
+    .exam-card.urgent::before { background: var(--gradient-danger); }
+    .exam-card.soon::before { background: var(--gradient-warning); }
+    .exam-card.normal::before { background: var(--gradient-success); }
+
+    .exam-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .exam-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .exam-date {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .countdown.urgent {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .countdown.soon {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+
+    .countdown.normal {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .progress-section {
+      margin-top: 16px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gradient-primary);
+      border-radius: 10px;
+      transition: width 0.5s;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .tasks-count {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Pomodoro Timer */
+    .timer-container {
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .timer-mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      background: var(--bg-tertiary);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .timer-mode-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .timer-mode-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    [data-theme="dark"] .timer-mode-btn.active {
+      background: var(--bg-secondary);
+    }
+
+    .timer-display {
+      font-size: 6rem;
+      font-weight: 800;
+      margin: 40px 0;
+      font-variant-numeric: tabular-nums;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .timer-btn {
+      padding: 16px 40px;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-btn-primary {
+      background: var(--gradient-primary);
+      color: white;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+    }
+
+    .timer-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .timer-btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .timer-btn-secondary:hover {
+      background: var(--bg-secondary);
+    }
+
+    .timer-info {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-top: 32px;
+      padding: 20px;
+      background: var(--bg-tertiary);
+      border-radius: 16px;
+    }
+
+    .timer-stat {
+      text-align: center;
+    }
+
+    .timer-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .timer-stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Focus Mode */
+    .focus-mode-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .focus-mode-overlay.active {
+      display: flex;
+    }
+
+    .focus-timer {
+      font-size: 8rem;
+      font-weight: 900;
+      margin: 40px 0;
+    }
+
+    .focus-task-name {
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      margin-bottom: 60px;
+    }
+
+    .exit-focus {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .exit-focus:hover {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .task-item:hover {
+      border-color: var(--primary);
+    }
+
+    .task-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-checkbox.checked {
+      background: var(--gradient-primary);
+      border-color: var(--primary);
+    }
+
+    .task-checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-weight: 700;
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-title {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+
+    .task-meta {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: space-around;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    [data-theme="dark"] .bottom-nav {
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.2s;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item .icon {
+      font-size: 1.5rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalSlideUp 0.3s;
+    }
+
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 1rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .empty-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .empty-text {
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* Achievements */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .achievement-badge {
+      text-align: center;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      transition: all 0.3s;
+    }
+
+    .achievement-badge.unlocked {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .achievement-icon {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      filter: grayscale(100%);
+      opacity: 0.3;
+    }
+
+    .achievement-badge.unlocked .achievement-icon {
+      filter: grayscale(0%);
+      opacity: 1;
+    }
+
+    .achievement-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .achievement-badge.unlocked .achievement-name {
+      color: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .timer-display {
+        font-size: 4rem;
+      }
+
+      .focus-timer {
+        font-size: 5rem;
+      }
+
+      .exams-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-tertiary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+    }
+
+    /* Loading */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Streak Display */
+    .streak-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 12px;
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 88px;
+      left: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s;
+      z-index: 50;
+    }
+
+    .fab:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">📚</div>
+        <span>برنامه امتحانات</span>
+      </div>
+      <div class="header-actions">
+        <div class="streak-display" id="streakDisplay">
+          🔥 <span id="streakCount">0</span> روز
+        </div>
+        <button class="icon-btn" id="themeToggle" title="تغییر تم">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      
+      <!-- Dashboard Page -->
+      <div id="dashboardPage" class="page active">
+        <div class="section-header">
+          <h2 class="section-title">داشبورد</h2>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value" id="todayHours">0</div>
+            <div class="stat-label">ساعت مطالعه امروز</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🍅</div>
+            <div class="stat-value" id="todayPomodoros">0</div>
+            <div class="stat-label">پومودورو امروز</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-value" id="totalExams">0</div>
+            <div class="stat-label">امتحانات باقی‌مانده</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="completedTasks">0</div>
+            <div class="stat-label">تسک‌های تکمیل شده</div>
+          </div>
+        </div>
+
+        <!-- Upcoming Exam -->
+        <div class="section-header">
+          <h3 class="section-title">نزدیک‌ترین امتحان</h3>
+        </div>
+        <div id="upcomingExam"></div>
+
+        <!-- Recent Activity -->
+        <div class="section-header" style="margin-top: 32px;">
+          <h3 class="section-title">فعالیت‌های اخیر</h3>
+        </div>
+        <div id="recentActivity" class="card">
+          <p style="color: var(--text-secondary); text-align: center;">بزودی...</p>
+        </div>
+      </div>
+
+      <!-- Exams Page -->
+      <div id="examsPage" class="page">
+        <div class="section-header">
+          <h2 class="section-title">امتحانات من</h2>
+          <button class="btn btn-primary" id="addExamBtn">
+            ➕ افزودن امتحان
+          </button>
+        </div>
+        <div id="examsList" class="exams-grid"></div>
+      </div>
+
+      <!-- Exam Detail Page -->
+      <div id="examDetailPage" class="page">
+        <button class="btn btn-secondary" id="backToExams" style="margin-bottom: 20px;">
+          ← بازگشت
+        </button>
+        <div id="examDetailContent"></div>
+      </div>
+
+      <!-- Pomodoro Page -->
+      <div id="pomodoroPage" class="page">
+        <div class="timer-container">
+          <div class="timer-mode-tabs">
+            <button class="timer-mode-btn active" data-mode="focus">
+              تمرکز (25)
+            </button>
+            <button class="timer-mode-btn" data-mode="short">
+              استراحت کوتاه (5)
+            </button>
+            <button class="timer-mode-btn" data-mode="long">
+              استراحت بلند (15)
+            </button>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">25:00</div>
+
+          <div class="timer-controls">
+            <button class="timer-btn timer-btn-primary" id="startTimer">
+              ▶️ شروع
+            </button>
+            <button class="timer-btn timer-btn-secondary" id="resetTimer">
+              🔄 ریست
+            </button>
+          </div>
+
+          <div style="text-align: center; margin: 24px 0;">
+            <button class="btn btn-outline" id="focusModeBtn">
+              🎯 حالت تمرکز
+            </button>
+          </div>
+
+          <div class="timer-info">
+            <div class="timer-stat">
+              <div class="timer-stat-value" id="sessionCount">0</div>
+              <div class="timer-stat-label">جلسه امروز</div>
+            </div>
+            <div class="timer-stat">
+              <div class="timer-stat-value" id="totalMinutes">0</div>
+              <div class="timer-stat-label">دقیقه کل</div>
+            </div>
+            <div class="timer-stat">
+              <div class="timer-stat-value" id="streakDays">0</div>
+              <div class="timer-stat-label">استریک</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Page -->
+      <div id="statsPage" class="page">
+        <div class="section-header">
+          <h2 class="section-title">آمار و پیشرفت</h2>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <h3 style="margin-bottom: 16px;">📊 آمار کلی</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">📚</div>
+              <div class="stat-value" id="totalStudyHours">0</div>
+              <div class="stat-label">کل ساعات مطالعه</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🎯</div>
+              <div class="stat-value" id="totalCompleted">0</div>
+              <div class="stat-label">تسک‌های انجام شده</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🔥</div>
+              <div class="stat-value" id="maxStreak">0</div>
+              <div class="stat-label">بیشترین استریک</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">⭐</div>
+              <div class="stat-value" id="achievementsUnlocked">0</div>
+              <div class="stat-label">دستاوردها</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3 class="section-title">🏆 دستاوردها</h3>
+        </div>
+        <div class="achievements-grid" id="achievementsList"></div>
+      </div>
+
+      <!-- Settings Page -->
+      <div id="settingsPage" class="page">
+        <div class="section-header">
+          <h2 class="section-title">تنظیمات</h2>
+        </div>
+
+        <div class="card" style="margin-bottom: 16px;">
+          <h3 style="margin-bottom: 16px;">⚙️ تنظیمات عمومی</h3>
+          <div class="form-group">
+            <label class="form-label">مدت زمان تمرکز (دقیقه)</label>
+            <input type="number" class="form-input" id="focusDuration" value="25" min="1" max="60">
+          </div>
+          <div class="form-group">
+            <label class="form-label">مدت زمان استراحت کوتاه (دقیقه)</label>
+            <input type="number" class="form-input" id="shortBreakDuration" value="5" min="1" max="30">
+          </div>
+          <div class="form-group">
+            <label class="form-label">مدت زمان استراحت بلند (دقیقه)</label>
+            <input type="number" class="form-input" id="longBreakDuration" value="15" min="1" max="60">
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 16px;">
+          <h3 style="margin-bottom: 16px;">💾 مدیریت داده‌ها</h3>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="exportData">
+              📥 دریافت خروجی
+            </button>
+            <button class="btn btn-secondary" id="importData">
+              📤 بارگذاری داده
+            </button>
+            <button class="btn btn-outline" id="clearData" style="border-color: var(--danger); color: var(--danger);">
+              🗑️ پاک کردن همه
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">ℹ️ درباره برنامه</h3>
+          <p style="color: var(--text-secondary); line-height: 1.8;">
+            <strong>برنامه امتحانات</strong> - یک PWA حرفه‌ای برای مدیریت امتحانات و مطالعه<br>
+            نسخه: 2.0.0<br>
+            ساخته شده با ❤️
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboardPage">
+      <span class="icon">🏠</span>
+      <span>داشبورد</span>
+    </button>
+    <button class="nav-item" data-page="examsPage">
+      <span class="icon">📝</span>
+      <span>امتحانات</span>
+    </button>
+    <button class="nav-item" data-page="pomodoroPage">
+      <span class="icon">🍅</span>
+      <span>پومودورو</span>
+    </button>
+    <button class="nav-item" data-page="statsPage">
+      <span class="icon">📊</span>
+      <span>آمار</span>
+    </button>
+    <button class="nav-item" data-page="settingsPage">
+      <span class="icon">⚙️</span>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+
+  <!-- Add Exam Modal -->
+  <div class="modal-overlay" id="addExamModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">➕ افزودن امتحان جدید</h3>
+        <button class="modal-close" onclick="closeModal('addExamModal')">×</button>
+      </div>
+      <form id="addExamForm">
+        <div class="form-group">
+          <label class="form-label">نام درس *</label>
+          <input type="text" class="form-input" id="examName" required placeholder="مثلاً: ریاضی">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاریخ امتحان *</label>
+          <input type="date" class="form-input" id="examDate" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">توضیحات</label>
+          <textarea class="form-textarea" id="examDescription" placeholder="توضیحات اضافی..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          ذخیره امتحان
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div class="modal-overlay" id="addTaskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">➕ افزودن تسک جدید</h3>
+        <button class="modal-close" onclick="closeModal('addTaskModal')">×</button>
+      </div>
+      <form id="addTaskForm">
+        <div class="form-group">
+          <label class="form-label">عنوان تسک *</label>
+          <input type="text" class="form-input" id="taskTitle" required placeholder="مثلاً: مطالعه فصل ۱">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تعداد پومودورو</label>
+          <input type="number" class="form-input" id="taskPomodoros" value="2" min="1" max="20">
+        </div>
+        <div class="form-group">
+          <label class="form-label">توضیحات</label>
+          <textarea class="form-textarea" id="taskDescription" placeholder="توضیحات..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          افزودن تسک
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Focus Mode Overlay -->
+  <div class="focus-mode-overlay" id="focusModeOverlay">
+    <button class="exit-focus" id="exitFocus">×</button>
+    <div class="focus-task-name" id="focusTaskName">وقت تمرکز!</div>
+    <div class="focus-timer" id="focusTimerDisplay">25:00</div>
+    <div class="timer-controls">
+      <button class="timer-btn timer-btn-primary" id="focusStartBtn">
+        ▶️ شروع
+      </button>
+      <button class="timer-btn timer-btn-secondary" id="focusResetBtn">
+        🔄 ریست
+      </button>
+    </div>
+  </div>
+
+  <!-- FAB Button -->
+  <button class="fab" id="quickAddBtn" title="افزودن سریع">➕</button>
+
+  <script>
+    // ==================== State Management ====================
+    const AppState = {
+      exams: [],
+      tasks: {},
+      settings: {
+        focusDuration: 25,
+        shortBreakDuration: 5,
+        longBreakDuration: 15,
+        theme: 'light'
+      },
+      stats: {
+        todayPomodoros: 0,
+        todayMinutes: 0,
+        totalPomodoros: 0,
+        totalMinutes: 0,
+        streak: 0,
+        maxStreak: 0,
+        lastStudyDate: null,
+        achievements: []
+      },
+      timer: {
+        mode: 'focus',
+        isRunning: false,
+        isPaused: false,
+        timeLeft: 25 * 60,
+        currentExamId: null,
+        currentTaskId: null
+      },
+      currentExam: null
+    };
+
+    // ==================== Data Persistence ====================
+    function saveState() {
+      localStorage.setItem('examAppState', JSON.stringify(AppState));
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem('examAppState');
+      if (saved) {
+        const loaded = JSON.parse(saved);
+        Object.assign(AppState, loaded);
+        
+        // Update today's stats if new day
+        const today = new Date().toDateString();
+        if (AppState.stats.lastStudyDate !== today) {
+          // Calculate streak
+          const lastDate = new Date(AppState.stats.lastStudyDate || today);
+          const daysDiff = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
+          
+          if (daysDiff === 1) {
+            AppState.stats.streak++;
+            if (AppState.stats.streak > AppState.stats.maxStreak) {
+              AppState.stats.maxStreak = AppState.stats.streak;
+            }
+          } else if (daysDiff > 1) {
+            AppState.stats.streak = 0;
+          }
+          
+          AppState.stats.todayPomodoros = 0;
+          AppState.stats.todayMinutes = 0;
+          AppState.stats.lastStudyDate = today;
+          saveState();
+        }
+      }
+      applyTheme(AppState.settings.theme);
+      updateAllUI();
+    }
+
+    // ==================== Theme ====================
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+      AppState.settings.theme = theme;
+      saveState();
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const newTheme = AppState.settings.theme === 'light' ? 'dark' : 'light';
+      applyTheme(newTheme);
+    });
+
+    // ==================== Navigation ====================
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const page = item.dataset.page;
+        navigateTo(page);
+        
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      
+      if (pageId === 'dashboardPage') updateDashboard();
+      if (pageId === 'examsPage') renderExamsList();
+      if (pageId === 'statsPage') renderStats();
+    }
+
+    // ==================== Exams Management ====================
+    document.getElementById('addExamBtn').addEventListener('click', () => {
+      openModal('addExamModal');
+    });
+
+    document.getElementById('addExamForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const exam = {
+        id: Date.now().toString(),
+        name: document.getElementById('examName').value,
+        date: document.getElementById('examDate').value,
+        description: document.getElementById('examDescription').value,
+        createdAt: new Date().toISOString(),
+        progress: 0
+      };
+      
+      AppState.exams.push(exam);
+      AppState.tasks[exam.id] = [];
+      saveState();
+      
+      closeModal('addExamModal');
+      document.getElementById('addExamForm').reset();
+      renderExamsList();
+      updateDashboard();
+    });
+
+    function renderExamsList() {
+      const container = document.getElementById('examsList');
+      
+      if (AppState.exams.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-icon">📚</div>
+            <h3 class="empty-title">هنوز امتحانی نداری!</h3>
+            <p class="empty-text">با دکمه بالا اولین امتحانت رو اضافه کن</p>
+          </div>
+        `;
+        return;
+      }
+      
+      const sorted = [...AppState.exams].sort((a, b) => 
+        new Date(a.date) - new Date(b.date)
+      );
+      
+      container.innerHTML = sorted.map(exam => {
+        const daysLeft = Math.ceil((new Date(exam.date) - new Date()) / (1000 * 60 * 60 * 24));
+        const urgency = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'soon' : 'normal';
+        const tasks = AppState.tasks[exam.id] || [];
+        const completed = tasks.filter(t => t.completed).length;
+        const progress = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+        
+        return `
+          <div class="exam-card ${urgency}" onclick="openExamDetail('${exam.id}')">
+            <div class="exam-header">
+              <div>
+                <h3 class="exam-title">${exam.name}</h3>
+                <div class="exam-date">📅 ${formatDate(exam.date)}</div>
+              </div>
+              <div class="countdown ${urgency}">
+                ⏰ ${daysLeft} روز
+              </div>
+            </div>
+            <div class="progress-section">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: ${progress}%"></div>
+              </div>
+              <div class="progress-text">
+                <span>پیشرفت</span>
+                <span>${progress}%</span>
+              </div>
+            </div>
+            <div class="tasks-count">
+              <span>📝 ${tasks.length} تسک</span>
+              <span>•</span>
+              <span>✅ ${completed} تکمیل شده</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openExamDetail(examId) {
+      AppState.currentExam = examId;
+      renderExamDetail();
+      navigateTo('examDetailPage');
+    }
+
+    function renderExamDetail() {
+      const exam = AppState.exams.find(e => e.id === AppState.currentExam);
+      if (!exam) return;
+      
+      const tasks = AppState.tasks[exam.id] || [];
+      const daysLeft = Math.ceil((new Date(exam.date) - new Date()) / (1000 * 60 * 60 * 24));
+      const urgency = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'soon' : 'normal';
+      
+      const container = document.getElementById('examDetailContent');
+      container.innerHTML = `
+        <div class="card" style="margin-bottom: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+            <div>
+              <h2 style="font-size: 2rem; margin-bottom: 8px;">${exam.name}</h2>
+              <div style="color: var(--text-secondary); display: flex; gap: 16px; flex-wrap: wrap;">
+                <span>📅 ${formatDate(exam.date)}</span>
+                <span class="countdown ${urgency}">⏰ ${daysLeft} روز باقی‌مانده</span>
+              </div>
+            </div>
+            <button class="icon-btn" onclick="deleteExam('${exam.id}')" title="حذف امتحان">
+              🗑️
+            </button>
+          </div>
+          ${exam.description ? `<p style="color: var(--text-secondary); margin-top: 12px;">${exam.description}</p>` : ''}
+        </div>
+
+        <div class="section-header">
+          <h3 class="section-title">لیست تسک‌ها</h3>
+          <button class="btn btn-primary" onclick="openAddTaskModal()">
+            ➕ افزودن تسک
+          </button>
+        </div>
+
+        <div class="task-list">
+          ${tasks.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-icon">📝</div>
+              <h3 class="empty-title">هنوز تسکی نداری!</h3>
+              <p class="empty-text">برای این امتحان تسک اضافه کن</p>
+            </div>
+          ` : tasks.map(task => `
+            <div class="task-item ${task.completed ? 'completed' : ''}">
+              <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+                   onclick="toggleTask('${exam.id}', '${task.id}')">
+              </div>
+              <div class="task-content">
+                <div class="task-title">${task.title}</div>
+                <div class="task-meta">
+                  <span>🍅 ${task.pomodoros} پومودورو</span>
+                  ${task.description ? `<span>• ${task.description}</span>` : ''}
+                </div>
+              </div>
+              <button class="icon-btn" onclick="deleteTask('${exam.id}', '${task.id}')" 
+                      style="margin-right: auto;">
+                🗑️
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openAddTaskModal() {
+      openModal('addTaskModal');
+    }
+
+    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const task = {
+        id: Date.now().toString(),
+        title: document.getElementById('taskTitle').value,
+        pomodoros: parseInt(document.getElementById('taskPomodoros').value),
+        description: document.getElementById('taskDescription').value,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      if (!AppState.tasks[AppState.currentExam]) {
+        AppState.tasks[AppState.currentExam] = [];
+      }
+      
+      AppState.tasks[AppState.currentExam].push(task);
+      saveState();
+      
+      closeModal('addTaskModal');
+      document.getElementById('addTaskForm').reset();
+      renderExamDetail();
+      updateDashboard();
+    });
+
+    function toggleTask(examId, taskId) {
+      const task = AppState.tasks[examId].find(t => t.id === taskId);
+      if (task) {
+        task.completed = !task.completed;
+        saveState();
+        renderExamDetail();
+        updateDashboard();
+      }
+    }
+
+    function deleteTask(examId, taskId) {
+      if (confirm('آیا مطمئنی که می‌خوای این تسک رو حذف کنی؟')) {
+        AppState.tasks[examId] = AppState.tasks[examId].filter(t => t.id !== taskId);
+        saveState();
+        renderExamDetail();
+        updateDashboard();
+      }
+    }
+
+    function deleteExam(examId) {
+      if (confirm('آیا مطمئنی که می‌خوای این امتحان رو حذف کنی؟')) {
+        AppState.exams = AppState.exams.filter(e => e.id !== examId);
+        delete AppState.tasks[examId];
+        saveState();
+        navigateTo('examsPage');
+        renderExamsList();
+        updateDashboard();
+      }
+    }
+
+    document.getElementById('backToExams').addEventListener('click', () => {
+      navigateTo('examsPage');
+    });
+
+    // ==================== Pomodoro Timer ====================
+    let timerInterval = null;
+
+    document.querySelectorAll('.timer-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        setTimerMode(mode);
+        
+        document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    function setTimerMode(mode) {
+      AppState.timer.mode = mode;
+      let duration;
+      
+      if (mode === 'focus') {
+        duration = AppState.settings.focusDuration;
+      } else if (mode === 'short') {
+        duration = AppState.settings.shortBreakDuration;
+      } else {
+        duration = AppState.settings.longBreakDuration;
+      }
+      
+      AppState.timer.timeLeft = duration * 60;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(AppState.timer.timeLeft / 60);
+      const seconds = AppState.timer.timeLeft % 60;
+      const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      document.getElementById('timerDisplay').textContent = display;
+      document.getElementById('focusTimerDisplay').textContent = display;
+      
+      if (AppState.timer.timeLeft === 0) {
+        stopTimer();
+        playSound();
+        showNotification('⏰ زمان تمام شد!', 'وقت استراحت یا شروع جلسه بعدی!');
+        
+        if (AppState.timer.mode === 'focus') {
+          AppState.stats.todayPomodoros++;
+          AppState.stats.totalPomodoros++;
+          checkAchievements();
+          updateDashboard();
+        }
+      }
+    }
+
+    document.getElementById('startTimer').addEventListener('click', () => {
+      if (!AppState.timer.isRunning) {
+        startTimer();
+      } else {
+        pauseTimer();
+      }
+    });
+
+    document.getElementById('focusStartBtn').addEventListener('click', () => {
+      if (!AppState.timer.isRunning) {
+        startTimer();
+      } else {
+        pauseTimer();
+      }
+    });
+
+    document.getElementById('resetTimer').addEventListener('click', resetTimer);
+    document.getElementById('focusResetBtn').addEventListener('click', resetTimer);
+
+    function startTimer() {
+      AppState.timer.isRunning = true;
+      document.getElementById('startTimer').innerHTML = '⏸️ توقف';
+      document.getElementById('focusStartBtn').innerHTML = '⏸️ توقف';
+      
+      timerInterval = setInterval(() => {
+        if (AppState.timer.timeLeft > 0) {
+          AppState.timer.timeLeft--;
+          updateTimerDisplay();
+          
+          if (AppState.timer.mode === 'focus') {
+            AppState.stats.todayMinutes = Math.floor((AppState.settings.focusDuration * 60 - AppState.timer.timeLeft) / 60);
+            AppState.stats.totalMinutes++;
+            updateDashboard();
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      AppState.timer.isRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('startTimer').innerHTML = '▶️ ادامه';
+      document.getElementById('focusStartBtn').innerHTML = '▶️ ادامه';
+    }
+
+    function stopTimer() {
+      AppState.timer.isRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('startTimer').innerHTML = '▶️ شروع';
+      document.getElementById('focusStartBtn').innerHTML = '▶️ شروع';
+      saveState();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      setTimerMode(AppState.timer.mode);
+    }
+
+    // Focus Mode
+    document.getElementById('focusModeBtn').addEventListener('click', () => {
+      document.getElementById('focusModeOverlay').classList.add('active');
+    });
+
+    document.getElementById('exitFocus').addEventListener('click', () => {
+      document.getElementById('focusModeOverlay').classList.remove('active');
+    });
+
+    // ==================== Dashboard ====================
+    function updateDashboard() {
+      // Stats
+      document.getElementById('todayHours').textContent = Math.floor(AppState.stats.todayMinutes / 60);
+      document.getElementById('todayPomodoros').textContent = AppState.stats.todayPomodoros;
+      document.getElementById('totalExams').textContent = AppState.exams.length;
+      
+      let totalCompleted = 0;
+      Object.values(AppState.tasks).forEach(tasks => {
+        totalCompleted += tasks.filter(t => t.completed).length;
+      });
+      document.getElementById('completedTasks').textContent = totalCompleted;
+      
+      // Streak
+      document.getElementById('streakCount').textContent = AppState.stats.streak;
+      
+      // Timer stats
+      document.getElementById('sessionCount').textContent = AppState.stats.todayPomodoros;
+      document.getElementById('totalMinutes').textContent = AppState.stats.todayMinutes;
+      document.getElementById('streakDays').textContent = AppState.stats.streak;
+      
+      // Upcoming exam
+      const upcoming = document.getElementById('upcomingExam');
+      if (AppState.exams.length === 0) {
+        upcoming.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <p class="empty-text">هنوز امتحانی اضافه نکردی</p>
+          </div>
+        `;
+      } else {
+        const sorted = [...AppState.exams].sort((a, b) => new Date(a.date) - new Date(b.date));
+        const next = sorted[0];
+        const daysLeft = Math.ceil((new Date(next.date) - new Date()) / (1000 * 60 * 60 * 24));
+        const urgency = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'soon' : 'normal';
+        const tasks = AppState.tasks[next.id] || [];
+        const completed = tasks.filter(t => t.completed).length;
+        const progress = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+        
+        upcoming.innerHTML = `
+          <div class="exam-card ${urgency}" onclick="openExamDetail('${next.id}')">
+            <div class="exam-header">
+              <div>
+                <h3 class="exam-title">${next.name}</h3>
+                <div class="exam-date">📅 ${formatDate(next.date)}</div>
+              </div>
+              <div class="countdown ${urgency}">
+                ⏰ ${daysLeft} روز
+              </div>
+            </div>
+            <div class="progress-section">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: ${progress}%"></div>
+              </div>
+              <div class="progress-text">
+                <span>پیشرفت</span>
+                <span>${progress}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ==================== Stats & Achievements ====================
+    const achievements = [
+      { id: 'first_exam', name: 'اولین امتحان', icon: '📚', condition: () => AppState.exams.length >= 1 },
+      { id: 'first_pomodoro', name: 'اولین پومودورو', icon: '🍅', condition: () => AppState.stats.totalPomodoros >= 1 },
+      { id: 'streak_3', name: '۳ روز پشت هم', icon: '🔥', condition: () => AppState.stats.streak >= 3 },
+      { id: 'streak_7', name: '۷ روز پشت هم', icon: '🔥', condition: () => AppState.stats.streak >= 7 },
+      { id: 'pomodoro_10', name: '۱۰ پومودورو', icon: '🎯', condition: () => AppState.stats.totalPomodoros >= 10 },
+      { id: 'pomodoro_50', name: '۵۰ پومودورو', icon: '⭐', condition: () => AppState.stats.totalPomodoros >= 50 },
+      { id: 'tasks_20', name: '۲۰ تسک تکمیل شده', icon: '✅', condition: () => {
+        let total = 0;
+        Object.values(AppState.tasks).forEach(tasks => {
+          total += tasks.filter(t => t.completed).length;
+        });
+        return total >= 20;
+      }},
+      { id: 'dedicated', name: 'دانشجوی سخت‌کوش', icon: '💪', condition: () => AppState.stats.totalMinutes >= 1500 }
+    ];
+
+    function checkAchievements() {
+      achievements.forEach(ach => {
+        if (ach.condition() && !AppState.stats.achievements.includes(ach.id)) {
+          AppState.stats.achievements.push(ach.id);
+          showNotification('🏆 دستاورد جدید!', ach.name);
+        }
+      });
+      saveState();
+    }
+
+    function renderStats() {
+      document.getElementById('totalStudyHours').textContent = Math.floor(AppState.stats.totalMinutes / 60);
+      
+      let totalCompleted = 0;
+      Object.values(AppState.tasks).forEach(tasks => {
+        totalCompleted += tasks.filter(t => t.completed).length;
+      });
+      document.getElementById('totalCompleted').textContent = totalCompleted;
+      document.getElementById('maxStreak').textContent = AppState.stats.maxStreak;
+      document.getElementById('achievementsUnlocked').textContent = AppState.stats.achievements.length;
+      
+      const achContainer = document.getElementById('achievementsList');
+      achContainer.innerHTML = achievements.map(ach => {
+        const unlocked = AppState.stats.achievements.includes(ach.id);
+        return `
+          <div class="achievement-badge ${unlocked ? 'unlocked' : ''}">
+            <div class="achievement-icon">${ach.icon}</div>
+            <div class="achievement-name">${ach.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== Settings ====================
+    document.getElementById('focusDuration').addEventListener('change', (e) => {
+      AppState.settings.focusDuration = parseInt(e.target.value);
+      saveState();
+    });
+
+    document.getElementById('shortBreakDuration').addEventListener('change', (e) => {
+      AppState.settings.shortBreakDuration = parseInt(e.target.value);
+      saveState();
+    });
+
+    document.getElementById('longBreakDuration').addEventListener('change', (e) => {
+      AppState.settings.longBreakDuration = parseInt(e.target.value);
+      saveState();
+    });
+
+    document.getElementById('exportData').addEventListener('click', () => {
+      const data = JSON.stringify(AppState, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `exam-app-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importData').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const imported = JSON.parse(event.target.result);
+            Object.assign(AppState, imported);
+            saveState();
+            updateAllUI();
+            alert('✅ داده‌ها با موفقیت بارگذاری شدند!');
+          } catch (error) {
+            alert('❌ خطا در بارگذاری فایل!');
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    });
+
+    document.getElementById('clearData').addEventListener('click', () => {
+      if (confirm('⚠️ آیا مطمئنی که می‌خوای همه داده‌ها رو پاک کنی؟ این عمل قابل بازگشت نیست!')) {
+        localStorage.clear();
+        location.reload();
+      }
+    });
+
+    // Quick add FAB
+    document.getElementById('quickAddBtn').addEventListener('click', () => {
+      openModal('addExamModal');
+    });
+
+    // ==================== Utility Functions ====================
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('fa-IR');
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function playSound() {
+      // Browser notification sound
+      const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIHWq+7OScSggPU6vo87pqGwU7k9nzzXkqBSd6y/HajDwIEF621OyoVxQLSKHh8L1mGwUrgs//');
+      audio.play().catch(() => {});
+    }
+
+    function showNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body, icon: '/icon-192.png' });
+      }
+    }
+
+    function updateAllUI() {
+      updateDashboard();
+      renderExamsList();
+      renderStats();
+      
+      // Update settings inputs
+      document.getElementById('focusDuration').value = AppState.settings.focusDuration;
+      document.getElementById('shortBreakDuration').value = AppState.settings.shortBreakDuration;
+      document.getElementById('longBreakDuration').value = AppState.settings.longBreakDuration;
+    }
+
+    // ==================== Initialize ====================
+    window.addEventListener('load', () => {
+      loadState();
+      
+      // Request notification permission
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+      
+      // Register service worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+      }
+    });
+
+    // Save state before unload
+    window.addEventListener('beforeunload', saveState);
+  </script>
+
+</body>
+</html>
