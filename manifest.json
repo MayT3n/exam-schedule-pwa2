@@ -4,9 +4,9 @@
 "short_name": "Exam Focus",
 "description": "اپلیکیشن حرفه‌ای مدیریت امتحانات و مطالعه با پومودورو تایمر",
 
-"start_url": "/exam-schedule-pwa2/",
-"scope": "/exam-schedule-pwa2/",
-
+"start_url": "./",
+"scope": "./"
+  
 "display": "standalone",
 "background_color": "#0d0f1a",
 "theme_color": "#6c63ff",
