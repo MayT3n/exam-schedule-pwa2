@@ -1,27 +1,30 @@
 {
-  "id": "exam-focus",
-  "name": "برنامه امتحانات - Exam Focus",
-  "short_name": "Exam Focus",
-  "description": "اپلیکیشن حرفه‌ای مدیریت امتحانات و مطالعه با پومودورو تایمر",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0d0f1a",
-  "theme_color": "#6c63ff",
-  "orientation": "portrait",
-  "lang": "fa",
-  "dir": "rtl",
+"id": "exam-focus",
+"name": "برنامه امتحانات - Exam Focus",
+"short_name": "Exam Focus",
+"description": "اپلیکیشن حرفه‌ای مدیریت امتحانات و مطالعه با پومودورو تایمر",
 
-  "icons": [
-    {
-      "src": "icon-192-from-logo.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512-from-logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"start_url": "/exam-schedule-pwa2/",
+"scope": "/exam-schedule-pwa2/",
+
+"display": "standalone",
+"background_color": "#0d0f1a",
+"theme_color": "#6c63ff",
+"orientation": "portrait",
+"lang": "fa",
+"dir": "rtl",
+
+"icons": [
+{
+"src": "icon-192-from-logo.png",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "icon-512-from-logo.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
 }
