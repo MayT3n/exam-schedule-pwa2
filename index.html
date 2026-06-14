@@ -1,1953 +1,2677 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#6366f1">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="برنامه امتحانات">
-  <title>برنامه امتحانات | Exam Focus</title>
-  <link rel="manifest" href="manifest.json">
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    :root {
-      /* Light Theme */
-      --bg-primary: #f8fafc;
-      --bg-secondary: #ffffff;
-      --bg-tertiary: #f1f5f9;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-tertiary: #94a3b8;
-      --border: #e2e8f0;
-      --shadow: rgba(15, 23, 42, 0.08);
-      
-      /* Accent Colors */
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --info: #06b6d4;
-      
-      /* Gradients */
-      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-      --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      
-      /* Timer States */
-      --timer-focus: #6366f1;
-      --timer-short: #10b981;
-      --timer-long: #8b5cf6;
-    }
-
-    [data-theme="dark"] {
-      --bg-primary: #0f172a;
-      --bg-secondary: #1e293b;
-      --bg-tertiary: #334155;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-tertiary: #64748b;
-      --border: #334155;
-      --shadow: rgba(0, 0, 0, 0.3);
-    }
-
-    body {
-      font-family: 'Vazirmatn', sans-serif;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      min-height: 100vh;
-      transition: background 0.3s, color 0.3s;
-      overflow-x: hidden;
-    }
-
-    /* Typography */
-    h1, h2, h3, h4, h5, h6 {
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    /* Container */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-
-    /* Header */
-    .app-header {
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(10px);
-      background: rgba(255, 255, 255, 0.8);
-    }
-
-    [data-theme="dark"] .app-header {
-      background: rgba(30, 41, 59, 0.8);
-    }
-
-    .header-content {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .logo-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--gradient-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: none;
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      transition: all 0.2s;
-    }
-
-    .icon-btn:hover {
-      background: var(--primary);
-      color: white;
-      transform: scale(1.05);
-    }
-
-    .icon-btn.active {
-      background: var(--primary);
-      color: white;
-    }
-
-    /* Main Content */
-    .main-content {
-      padding: 24px 0 100px;
-      min-height: calc(100vh - 72px);
-    }
-
-    .page {
-      display: none;
-      animation: fadeIn 0.3s;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards */
-    .card {
-      background: var(--bg-secondary);
-      border-radius: 16px;
-      padding: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 8px var(--shadow);
-      transition: all 0.3s;
-    }
-
-    .card:hover {
-      box-shadow: 0 4px 16px var(--shadow);
-      transform: translateY(-2px);
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--bg-secondary);
-      border-radius: 16px;
-      padding: 20px;
-      border: 1px solid var(--border);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stat-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--gradient-primary);
-    }
-
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 8px 0;
-    }
-
-    .stat-label {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .stat-icon {
-      font-size: 2rem;
-      opacity: 0.3;
-      margin-bottom: 8px;
-    }
-
-    /* Exam Cards */
-    .exams-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    .exam-card {
-      background: var(--bg-secondary);
-      border-radius: 20px;
-      padding: 24px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.3s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .exam-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-    }
-
-    .exam-card.urgent::before { background: var(--gradient-danger); }
-    .exam-card.soon::before { background: var(--gradient-warning); }
-    .exam-card.normal::before { background: var(--gradient-success); }
-
-    .exam-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px var(--shadow);
-    }
-
-    .exam-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 16px;
-    }
-
-    .exam-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-    }
-
-    .exam-date {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .countdown {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-
-    .countdown.urgent {
-      background: rgba(239, 68, 68, 0.1);
-      color: var(--danger);
-    }
-
-    .countdown.soon {
-      background: rgba(245, 158, 11, 0.1);
-      color: var(--warning);
-    }
-
-    .countdown.normal {
-      background: rgba(16, 185, 129, 0.1);
-      color: var(--success);
-    }
-
-    .progress-section {
-      margin-top: 16px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-tertiary);
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--gradient-primary);
-      border-radius: 10px;
-      transition: width 0.5s;
-    }
-
-    .progress-text {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .tasks-count {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    /* Pomodoro Timer */
-    .timer-container {
-      max-width: 500px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .timer-mode-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 32px;
-      background: var(--bg-tertiary);
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    .timer-mode-btn {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      background: transparent;
-      border-radius: 8px;
-      font-family: 'Vazirmatn', sans-serif;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .timer-mode-btn.active {
-      background: white;
-      color: var(--primary);
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
-    }
-
-    [data-theme="dark"] .timer-mode-btn.active {
-      background: var(--bg-secondary);
-    }
-
-    .timer-display {
-      font-size: 6rem;
-      font-weight: 800;
-      margin: 40px 0;
-      font-variant-numeric: tabular-nums;
-      background: var(--gradient-primary);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .timer-controls {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      margin-bottom: 24px;
-    }
-
-    .timer-btn {
-      padding: 16px 40px;
-      border: none;
-      border-radius: 16px;
-      font-family: 'Vazirmatn', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.3s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .timer-btn-primary {
-      background: var(--gradient-primary);
-      color: white;
-      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
-    }
-
-    .timer-btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
-    }
-
-    .timer-btn-secondary {
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-    }
-
-    .timer-btn-secondary:hover {
-      background: var(--bg-secondary);
-    }
-
-    .timer-info {
-      display: flex;
-      gap: 24px;
-      justify-content: center;
-      margin-top: 32px;
-      padding: 20px;
-      background: var(--bg-tertiary);
-      border-radius: 16px;
-    }
-
-    .timer-stat {
-      text-align: center;
-    }
-
-    .timer-stat-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .timer-stat-label {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    /* Focus Mode */
-    .focus-mode-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--bg-primary);
-      z-index: 999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-    }
-
-    .focus-mode-overlay.active {
-      display: flex;
-    }
-
-    .focus-timer {
-      font-size: 8rem;
-      font-weight: 900;
-      margin: 40px 0;
-    }
-
-    .focus-task-name {
-      font-size: 1.5rem;
-      color: var(--text-secondary);
-      margin-bottom: 60px;
-    }
-
-    .exit-focus {
-      position: absolute;
-      top: 24px;
-      left: 24px;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
-      background: var(--bg-secondary);
-      color: var(--text-primary);
-      font-size: 1.5rem;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .exit-focus:hover {
-      background: var(--danger);
-      color: white;
-      border-color: var(--danger);
-    }
-
-    /* Task List */
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      transition: all 0.2s;
-    }
-
-    .task-item:hover {
-      border-color: var(--primary);
-    }
-
-    .task-checkbox {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 2px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .task-checkbox.checked {
-      background: var(--gradient-primary);
-      border-color: var(--primary);
-    }
-
-    .task-checkbox.checked::after {
-      content: '✓';
-      color: white;
-      font-weight: 700;
-    }
-
-    .task-content {
-      flex: 1;
-    }
-
-    .task-title {
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-    }
-
-    .task-item.completed .task-title {
-      text-decoration: line-through;
-      opacity: 0.5;
-    }
-
-    .task-meta {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      display: flex;
-      gap: 12px;
-    }
-
-    /* Buttons */
-    .btn {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 12px;
-      font-family: 'Vazirmatn', sans-serif;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    .btn-primary {
-      background: var(--gradient-primary);
-      color: white;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-    }
-
-    .btn-secondary {
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 2px solid var(--border);
-      color: var(--text-primary);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-secondary);
-      border-top: 1px solid var(--border);
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      display: flex;
-      justify-content: space-around;
-      z-index: 100;
-      backdrop-filter: blur(10px);
-      background: rgba(255, 255, 255, 0.8);
-    }
-
-    [data-theme="dark"] .bottom-nav {
-      background: rgba(30, 41, 59, 0.8);
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 16px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: all 0.2s;
-      font-family: 'Vazirmatn', sans-serif;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-    }
-
-    .nav-item .icon {
-      font-size: 1.5rem;
-    }
-
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--bg-secondary);
-      border-radius: 24px;
-      padding: 32px;
-      max-width: 500px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      animation: modalSlideUp 0.3s;
-    }
-
-    @keyframes modalSlideUp {
-      from { opacity: 0; transform: translateY(40px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .modal-title {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    .modal-close {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-      font-size: 1.5rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .modal-close:hover {
-      background: var(--danger);
-      color: white;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text-primary);
-    }
-
-    .form-input,
-    .form-select,
-    .form-textarea {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      font-family: 'Vazirmatn', sans-serif;
-      font-size: 1rem;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      transition: all 0.2s;
-    }
-
-    .form-input:focus,
-    .form-select:focus,
-    .form-textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-    }
-
-    .form-textarea {
-      resize: vertical;
-      min-height: 100px;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-    }
-
-    .empty-icon {
-      font-size: 4rem;
-      margin-bottom: 16px;
-      opacity: 0.3;
-    }
-
-    .empty-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .empty-text {
-      color: var(--text-secondary);
-      margin-bottom: 24px;
-    }
-
-    /* Section Header */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .section-title {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    /* Achievements */
-    .achievements-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
-    }
-
-    .achievement-badge {
-      text-align: center;
-      padding: 20px;
-      border-radius: 16px;
-      background: var(--bg-secondary);
-      border: 2px solid var(--border);
-      transition: all 0.3s;
-    }
-
-    .achievement-badge.unlocked {
-      border-color: var(--primary);
-      background: rgba(99, 102, 241, 0.05);
-    }
-
-    .achievement-icon {
-      font-size: 2.5rem;
-      margin-bottom: 8px;
-      filter: grayscale(100%);
-      opacity: 0.3;
-    }
-
-    .achievement-badge.unlocked .achievement-icon {
-      filter: grayscale(0%);
-      opacity: 1;
-    }
-
-    .achievement-name {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .achievement-badge.unlocked .achievement-name {
-      color: var(--primary);
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .timer-display {
-        font-size: 4rem;
-      }
-
-      .focus-timer {
-        font-size: 5rem;
-      }
-
-      .exams-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    /* Animations */
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-
-    .pulse {
-      animation: pulse 2s infinite;
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: var(--bg-tertiary);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--primary);
-    }
-
-    /* Loading */
-    .loading {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid var(--border);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Streak Display */
-    .streak-display {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      background: rgba(245, 158, 11, 0.1);
-      border-radius: 12px;
-      font-weight: 700;
-      color: var(--warning);
-    }
-
-    .fab {
-      position: fixed;
-      bottom: 88px;
-      left: 20px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: var(--gradient-primary);
-      color: white;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
-      transition: all 0.3s;
-      z-index: 50;
-    }
-
-    .fab:hover {
-      transform: scale(1.1);
-      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>برنامه مطالعه تابستان ۱۴۰۴ | کنکور ریاضی</title>
+<style>
+/* ==========================================
+FONTS
+========================================== */
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+/* ==========================================
+CSS VARIABLES (THEME)
+========================================== */
+:root {
+--bg-primary: #f8fafc;
+--bg-secondary: #ffffff;
+--bg-tertiary: #f1f5f9;
+--bg-card: #ffffff;
+--text-primary: #0f172a;
+--text-secondary: #475569;
+--text-tertiary: #94a3b8;
+--border: #e2e8f0;
+--border-light: #f1f5f9;
+--shadow: rgba(15, 23, 42, 0.06);
+--shadow-lg: rgba(15, 23, 42, 0.1);
+--primary: #6366f1;
+--primary-light: rgba(99, 102, 241, 0.1);
+--primary-hover: #4f46e5;
+--success: #10b981;
+--success-light: rgba(16, 185, 129, 0.1);
+--warning: #f59e0b;
+--warning-light: rgba(245, 158, 11, 0.1);
+--danger: #ef4444;
+--danger-light: rgba(239, 68, 68, 0.1);
+--info: #06b6d4;
+--info-light: rgba(6, 182, 212, 0.1);
+--purple: #8b5cf6;
+--purple-light: rgba(139, 92, 246, 0.1);
+--pink: #ec4899;
+--pink-light: rgba(236, 72, 153, 0.1);
+--orange: #f97316;
+--orange-light: rgba(249, 115, 22, 0.1);
+--gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+--gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+--gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+--gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+--gradient-info: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+--radius-sm: 8px;
+--radius-md: 12px;
+--radius-lg: 16px;
+--radius-xl: 20px;
+--radius-2xl: 24px;
+}
+
+[data-theme="dark"] {
+--bg-primary: #0f172a;
+--bg-secondary: #1e293b;
+--bg-tertiary: #334155;
+--bg-card: #1e293b;
+--text-primary: #f1f5f9;
+--text-secondary: #cbd5e1;
+--text-tertiary: #64748b;
+--border: #334155;
+--border-light: #1e293b;
+--shadow: rgba(0, 0, 0, 0.2);
+--shadow-lg: rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================
+RESET & BASE
+========================================== */
+*, *::before, *::after {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+html {
+scroll-behavior: smooth;
+}
+
+body {
+font-family: 'Vazirmatn', sans-serif;
+background: var(--bg-primary);
+color: var(--text-primary);
+min-height: 100vh;
+transition: background 0.3s ease, color 0.3s ease;
+overflow-x: hidden;
+line-height: 1.7;
+-webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================
+HEADER
+========================================== */
+.app-header {
+position: sticky;
+top: 0;
+z-index: 100;
+background: rgba(255, 255, 255, 0.85);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border-bottom: 1px solid var(--border);
+transition: all 0.3s;
+}
+
+[data-theme="dark"] .app-header {
+background: rgba(15, 23, 42, 0.85);
+}
+
+.header-inner {
+max-width: 1200px;
+margin: 0 auto;
+padding: 12px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.logo {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.logo-icon {
+width: 42px;
+height: 42px;
+border-radius: var(--radius-md);
+background: var(--gradient-primary);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.4rem;
+color: white;
+box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.logo-text {
+font-size: 1.15rem;
+font-weight: 800;
+}
+
+.logo-sub {
+font-size: 0.7rem;
+color: var(--text-tertiary);
+font-weight: 500;
+}
+
+.header-actions {
+display: flex;
+gap: 8px;
+}
+
+.icon-btn {
+width: 40px;
+height: 40px;
+border-radius: var(--radius-md);
+border: 1px solid var(--border);
+background: var(--bg-secondary);
+color: var(--text-primary);
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.15rem;
+transition: all 0.2s;
+}
+
+.icon-btn:hover {
+background: var(--primary);
+color: white;
+border-color: var(--primary);
+transform: scale(1.05);
+}
+
+/* ==========================================
+BOTTOM NAVIGATION
+========================================== */
+.bottom-nav {
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+z-index: 100;
+background: rgba(255, 255, 255, 0.9);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border-top: 1px solid var(--border);
+padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+display: flex;
+justify-content: space-around;
+}
+
+[data-theme="dark"] .bottom-nav {
+background: rgba(15, 23, 42, 0.9);
+}
+
+.nav-btn {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 2px;
+padding: 6px 12px;
+border: none;
+background: none;
+color: var(--text-tertiary);
+cursor: pointer;
+font-family: 'Vazirmatn', sans-serif;
+font-size: 0.65rem;
+font-weight: 600;
+transition: all 0.2s;
+border-radius: var(--radius-sm);
+position: relative;
+}
+
+.nav-btn .nav-icon {
+font-size: 1.35rem;
+transition: all 0.2s;
+}
+
+.nav-btn.active {
+color: var(--primary);
+}
+
+.nav-btn.active .nav-icon {
+transform: scale(1.1);
+}
+
+.nav-btn.active::after {
+content: '';
+position: absolute;
+top: 0;
+left: 50%;
+transform: translateX(-50%);
+width: 20px;
+height: 3px;
+border-radius: 0 0 3px 3px;
+background: var(--primary);
+}
+
+/* ==========================================
+MAIN CONTENT
+========================================== */
+.main-content {
+max-width: 1200px;
+margin: 0 auto;
+padding: 20px 16px 100px;
+}
+
+/* Pages */
+.page {
+display: none;
+animation: pageIn 0.35s ease;
+}
+
+.page.active {
+display: block;
+}
+
+@keyframes pageIn {
+from { opacity: 0; transform: translateY(15px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+PAGE HEADER
+========================================== */
+.page-header {
+margin-bottom: 24px;
+}
+
+.page-title {
+font-size: 1.6rem;
+font-weight: 800;
+margin-bottom: 4px;
+}
+
+.page-subtitle {
+font-size: 0.9rem;
+color: var(--text-secondary);
+}
+
+/* ==========================================
+STATS GRID (Dashboard)
+========================================== */
+.stats-row {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+margin-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+.stats-row {
+grid-template-columns: repeat(4, 1fr);
+}
+}
+
+.stat-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-lg);
+padding: 16px;
+position: relative;
+overflow: hidden;
+transition: all 0.3s;
+}
+
+.stat-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 24px var(--shadow);
+}
+
+.stat-card .stat-accent {
+position: absolute;
+top: 0;
+right: 0;
+left: 0;
+height: 3px;
+}
+
+.stat-card .stat-icon-wrap {
+width: 36px;
+height: 36px;
+border-radius: var(--radius-sm);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.2rem;
+margin-bottom: 10px;
+}
+
+.stat-card .stat-value {
+font-size: 1.5rem;
+font-weight: 800;
+line-height: 1;
+margin-bottom: 4px;
+}
+
+.stat-card .stat-label {
+font-size: 0.75rem;
+color: var(--text-tertiary);
+font-weight: 500;
+}
+
+/* ==========================================
+SECTION
+========================================== */
+.section {
+margin-bottom: 28px;
+}
+
+.section-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 16px;
+}
+
+.section-title {
+font-size: 1.15rem;
+font-weight: 700;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.badge {
+display: inline-flex;
+align-items: center;
+padding: 2px 10px;
+border-radius: 20px;
+font-size: 0.7rem;
+font-weight: 700;
+}
+
+/* ==========================================
+COURSE PROGRESS CARDS
+========================================== */
+.courses-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 12px;
+}
+
+@media (min-width: 768px) {
+.courses-grid {
+grid-template-columns: repeat(2, 1fr);
+}
+}
+
+.course-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-lg);
+padding: 18px;
+transition: all 0.3s;
+cursor: pointer;
+}
+
+.course-card:hover {
+box-shadow: 0 4px 16px var(--shadow);
+transform: translateY(-2px);
+}
+
+.course-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 12px;
+}
+
+.course-info {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.course-emoji {
+width: 40px;
+height: 40px;
+border-radius: var(--radius-md);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.4rem;
+}
+
+.course-name {
+font-weight: 700;
+font-size: 1rem;
+}
+
+.course-grade {
+font-size: 0.75rem;
+color: var(--text-tertiary);
+}
+
+.course-percent {
+font-size: 1.3rem;
+font-weight: 800;
+color: var(--primary);
+}
+
+.course-progress-bar {
+width: 100%;
+height: 6px;
+background: var(--bg-tertiary);
+border-radius: 10px;
+overflow: hidden;
+margin-bottom: 8px;
+}
+
+.course-progress-fill {
+height: 100%;
+border-radius: 10px;
+transition: width 0.6s ease;
+}
+
+.course-stats {
+display: flex;
+gap: 16px;
+font-size: 0.75rem;
+color: var(--text-secondary);
+}
+
+.course-stat {
+display: flex;
+align-items: center;
+gap: 4px;
+}
+
+/* ==========================================
+TODAY'S PLAN
+========================================== */
+.today-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-xl);
+padding: 20px;
+margin-bottom: 16px;
+}
+
+.today-date-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 16px;
+padding-bottom: 12px;
+border-bottom: 1px solid var(--border-light);
+}
+
+.today-date {
+font-weight: 700;
+font-size: 1.1rem;
+}
+
+.today-type {
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 0.75rem;
+font-weight: 700;
+}
+
+.today-type.gym {
+background: var(--warning-light);
+color: var(--warning);
+}
+
+.today-type.full {
+background: var(--success-light);
+color: var(--success);
+}
+
+.today-type.review {
+background: var(--purple-light);
+color: var(--purple);
+}
+
+.today-type.rest {
+background: var(--info-light);
+color: var(--info);
+}
+
+/* Task items in daily plan */
+.daily-tasks {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+
+.daily-task {
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 12px;
+border-radius: var(--radius-md);
+background: var(--bg-tertiary);
+transition: all 0.2s;
+cursor: pointer;
+}
+
+.daily-task:hover {
+background: var(--primary-light);
+}
+
+.daily-task.completed {
+opacity: 0.5;
+}
+
+.daily-task.completed .dt-title {
+text-decoration: line-through;
+}
+
+.dt-check {
+width: 22px;
+height: 22px;
+border-radius: 6px;
+border: 2px solid var(--border);
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-top: 1px;
+transition: all 0.2s;
+cursor: pointer;
+font-size: 0.75rem;
+color: transparent;
+}
+
+.daily-task.completed .dt-check {
+background: var(--gradient-primary);
+border-color: var(--primary);
+color: white;
+}
+
+.dt-content {
+flex: 1;
+}
+
+.dt-title {
+font-weight: 600;
+font-size: 0.9rem;
+margin-bottom: 2px;
+}
+
+.dt-detail {
+font-size: 0.78rem;
+color: var(--text-secondary);
+}
+
+.dt-time {
+font-size: 0.75rem;
+font-weight: 700;
+color: var(--primary);
+white-space: nowrap;
+}
+
+/* ==========================================
+WEEKLY TABLE
+========================================== */
+.weekly-nav {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 16px;
+}
+
+.week-label {
+font-weight: 700;
+font-size: 1.1rem;
+}
+
+.week-nav-btns {
+display: flex;
+gap: 8px;
+}
+
+.week-nav-btn {
+width: 36px;
+height: 36px;
+border-radius: var(--radius-sm);
+border: 1px solid var(--border);
+background: var(--bg-secondary);
+color: var(--text-primary);
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+}
+
+.week-nav-btn:hover {
+background: var(--primary);
+color: white;
+border-color: var(--primary);
+}
+
+.weekly-table-wrap {
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+border-radius: var(--radius-lg);
+border: 1px solid var(--border);
+}
+
+.weekly-table {
+width: 100%;
+border-collapse: collapse;
+min-width: 700px;
+}
+
+.weekly-table th {
+background: var(--bg-tertiary);
+padding: 12px 8px;
+font-size: 0.8rem;
+font-weight: 700;
+text-align: center;
+border-bottom: 1px solid var(--border);
+white-space: nowrap;
+}
+
+.weekly-table th.gym-day {
+color: var(--warning);
+}
+
+.weekly-table td {
+padding: 8px;
+border-bottom: 1px solid var(--border-light);
+vertical-align: top;
+font-size: 0.78rem;
+}
+
+.weekly-table tr:last-child td {
+border-bottom: none;
+}
+
+.wt-cell {
+background: var(--bg-card);
+border-radius: var(--radius-sm);
+padding: 8px;
+min-height: 60px;
+}
+
+.wt-subject {
+font-weight: 700;
+font-size: 0.75rem;
+margin-bottom: 4px;
+display: flex;
+align-items: center;
+gap: 4px;
+}
+
+.wt-topic {
+font-size: 0.72rem;
+color: var(--text-secondary);
+line-height: 1.5;
+}
+
+/* Time slot labels */
+.time-slot {
+font-weight: 700;
+text-align: center;
+white-space: nowrap;
+background: var(--bg-tertiary);
+font-size: 0.75rem;
+color: var(--text-secondary);
+}
+
+/* ==========================================
+REVIEW PAGE
+========================================== */
+.review-timeline {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.review-item {
+display: flex;
+gap: 16px;
+padding: 16px;
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-lg);
+align-items: flex-start;
+}
+
+.review-date-badge {
+min-width: 56px;
+text-align: center;
+padding: 8px;
+border-radius: var(--radius-md);
+background: var(--primary-light);
+}
+
+.review-day-num {
+font-size: 1.3rem;
+font-weight: 800;
+color: var(--primary);
+line-height: 1;
+}
+
+.review-month {
+font-size: 0.65rem;
+color: var(--text-secondary);
+margin-top: 2px;
+}
+
+.review-content {
+flex: 1;
+}
+
+.review-title {
+font-weight: 700;
+margin-bottom: 6px;
+}
+
+.review-subjects {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+}
+
+.review-chip {
+padding: 3px 10px;
+border-radius: 20px;
+font-size: 0.72rem;
+font-weight: 600;
+}
+
+/* ==========================================
+STATS PAGE - CHARTS
+========================================== */
+.chart-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-xl);
+padding: 20px;
+margin-bottom: 16px;
+}
+
+.chart-title {
+font-weight: 700;
+margin-bottom: 16px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.bar-chart {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.bar-row {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.bar-label {
+width: 80px;
+font-size: 0.8rem;
+font-weight: 600;
+text-align: left;
+flex-shrink: 0;
+}
+
+.bar-track {
+flex: 1;
+height: 24px;
+background: var(--bg-tertiary);
+border-radius: 6px;
+overflow: hidden;
+position: relative;
+}
+
+.bar-fill {
+height: 100%;
+border-radius: 6px;
+transition: width 0.8s ease;
+display: flex;
+align-items: center;
+justify-content: flex-end;
+padding-left: 8px;
+font-size: 0.7rem;
+font-weight: 700;
+color: white;
+min-width: fit-content;
+}
+
+.bar-value {
+position: absolute;
+left: 8px;
+top: 50%;
+transform: translateY(-50%);
+font-size: 0.72rem;
+font-weight: 700;
+color: white;
+}
+
+/* Summary cards */
+.summary-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+margin-bottom: 20px;
+}
+
+@media (min-width: 768px) {
+.summary-grid {
+grid-template-columns: repeat(3, 1fr);
+}
+}
+
+.summary-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-lg);
+padding: 16px;
+text-align: center;
+}
+
+.summary-card .sc-icon {
+font-size: 1.8rem;
+margin-bottom: 8px;
+}
+
+.summary-card .sc-value {
+font-size: 1.5rem;
+font-weight: 800;
+margin-bottom: 4px;
+}
+
+.summary-card .sc-label {
+font-size: 0.75rem;
+color: var(--text-secondary);
+}
+
+/* ==========================================
+MONTHLY CALENDAR
+========================================== */
+.month-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 16px;
+}
+
+.month-title {
+font-weight: 700;
+font-size: 1.1rem;
+}
+
+.cal-grid {
+display: grid;
+grid-template-columns: repeat(7, 1fr);
+gap: 4px;
+}
+
+.cal-day-name {
+text-align: center;
+font-size: 0.7rem;
+font-weight: 700;
+color: var(--text-tertiary);
+padding: 8px 0;
+}
+
+.cal-day {
+aspect-ratio: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+border-radius: var(--radius-sm);
+font-size: 0.8rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s;
+position: relative;
+border: 1px solid transparent;
+}
+
+.cal-day:hover {
+background: var(--primary-light);
+border-color: var(--primary);
+}
+
+.cal-day.today {
+background: var(--primary);
+color: white;
+font-weight: 800;
+}
+
+.cal-day.gym::after {
+content: '🏋️';
+font-size: 0.5rem;
+position: absolute;
+bottom: 2px;
+}
+
+.cal-day.rest {
+color: var(--text-tertiary);
+}
+
+.cal-day.review {
+border-color: var(--purple);
+}
+
+.cal-day .cal-dot {
+width: 4px;
+height: 4px;
+border-radius: 50%;
+position: absolute;
+bottom: 4px;
+}
+
+/* ==========================================
+ANALYSIS TABLE
+========================================== */
+.analysis-wrap {
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+border-radius: var(--radius-lg);
+border: 1px solid var(--border);
+margin-bottom: 24px;
+}
+
+.analysis-table {
+width: 100%;
+border-collapse: collapse;
+min-width: 600px;
+}
+
+.analysis-table th {
+background: var(--bg-tertiary);
+padding: 12px;
+font-size: 0.8rem;
+font-weight: 700;
+text-align: center;
+border-bottom: 2px solid var(--border);
+}
+
+.analysis-table td {
+padding: 10px 12px;
+text-align: center;
+font-size: 0.82rem;
+border-bottom: 1px solid var(--border-light);
+}
+
+.analysis-table tr:hover {
+background: var(--primary-light);
+}
+
+.difficulty-bar {
+display: inline-flex;
+gap: 2px;
+}
+
+.diff-dot {
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--border);
+}
+
+.diff-dot.active {
+background: var(--warning);
+}
+
+.diff-dot.active.hard {
+background: var(--danger);
+}
+
+.priority-badge {
+padding: 2px 8px;
+border-radius: 10px;
+font-size: 0.7rem;
+font-weight: 700;
+}
+
+.priority-badge.high {
+background: var(--danger-light);
+color: var(--danger);
+}
+
+.priority-badge.medium {
+background: var(--warning-light);
+color: var(--warning);
+}
+
+.priority-badge.low {
+background: var(--success-light);
+color: var(--success);
+}
+
+.priority-badge.deferred {
+background: var(--bg-tertiary);
+color: var(--text-tertiary);
+}
+
+/* ==========================================
+HONESTY BOX (Analysis disclaimer)
+========================================== */
+.honesty-box {
+background: var(--warning-light);
+border: 1px solid rgba(245, 158, 11, 0.3);
+border-radius: var(--radius-lg);
+padding: 20px;
+margin-bottom: 24px;
+}
+
+.honesty-box .hb-title {
+font-weight: 700;
+color: var(--warning);
+margin-bottom: 8px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.honesty-box p {
+font-size: 0.88rem;
+color: var(--text-secondary);
+line-height: 1.8;
+}
+
+.info-box {
+background: var(--info-light);
+border: 1px solid rgba(6, 182, 212, 0.3);
+border-radius: var(--radius-lg);
+padding: 20px;
+margin-bottom: 24px;
+}
+
+.info-box .ib-title {
+font-weight: 700;
+color: var(--info);
+margin-bottom: 8px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+/* ==========================================
+TABS
+========================================== */
+.tabs {
+display: flex;
+gap: 4px;
+background: var(--bg-tertiary);
+padding: 4px;
+border-radius: var(--radius-md);
+margin-bottom: 20px;
+overflow-x: auto;
+}
+
+.tab-btn {
+flex: 1;
+padding: 10px 16px;
+border: none;
+background: transparent;
+border-radius: var(--radius-sm);
+font-family: 'Vazirmatn', sans-serif;
+font-size: 0.82rem;
+font-weight: 600;
+color: var(--text-secondary);
+cursor: pointer;
+transition: all 0.2s;
+white-space: nowrap;
+}
+
+.tab-btn.active {
+background: var(--bg-secondary);
+color: var(--primary);
+box-shadow: 0 2px 8px var(--shadow);
+}
+
+.tab-content {
+display: none;
+}
+
+.tab-content.active {
+display: block;
+animation: pageIn 0.3s ease;
+}
+
+/* ==========================================
+SCROLLBAR
+========================================== */
+::-webkit-scrollbar {
+width: 6px;
+height: 6px;
+}
+::-webkit-scrollbar-track {
+background: transparent;
+}
+::-webkit-scrollbar-thumb {
+background: var(--border);
+border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: var(--primary);
+}
+
+/* ==========================================
+UTILITY
+========================================== */
+.text-center { text-align: center; }
+.text-primary { color: var(--primary); }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+.text-secondary { color: var(--text-secondary); }
+.fw-800 { font-weight: 800; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-16 { margin-top: 16px; }
+.flex-center {
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.gap-8 { gap: 8px; }
+
+/* ==========================================
+NOTIFICATION TOAST
+========================================== */
+.toast {
+position: fixed;
+top: 80px;
+left: 50%;
+transform: translateX(-50%) translateY(-20px);
+background: var(--bg-secondary);
+border: 1px solid var(--border);
+border-radius: var(--radius-md);
+padding: 12px 24px;
+box-shadow: 0 8px 32px var(--shadow-lg);
+z-index: 300;
+opacity: 0;
+transition: all 0.3s;
+pointer-events: none;
+font-weight: 600;
+font-size: 0.9rem;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.toast.show {
+opacity: 1;
+transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================
+CHAPTER DETAIL (expandable)
+========================================== */
+.chapter-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+
+.chapter-item {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius-md);
+overflow: hidden;
+}
+
+.chapter-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 16px;
+cursor: pointer;
+transition: background 0.2s;
+}
+
+.chapter-head:hover {
+background: var(--bg-tertiary);
+}
+
+.chapter-head-right {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.ch-num {
+width: 28px;
+height: 28px;
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 0.8rem;
+font-weight: 800;
+flex-shrink: 0;
+}
+
+.ch-name {
+font-weight: 600;
+font-size: 0.9rem;
+}
+
+.ch-status {
+font-size: 0.75rem;
+font-weight: 700;
+}
+
+.chapter-body {
+display: none;
+padding: 0 16px 16px;
+border-top: 1px solid var(--border-light);
+}
+
+.chapter-body.open {
+display: block;
+}
+
+.ch-info-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+margin-top: 12px;
+}
+
+.ch-info-item {
+text-align: center;
+padding: 8px;
+background: var(--bg-tertiary);
+border-radius: var(--radius-sm);
+}
+
+.ch-info-val {
+font-weight: 800;
+font-size: 1rem;
+}
+
+.ch-info-lbl {
+font-size: 0.68rem;
+color: var(--text-tertiary);
+}
+
+/* ==========================================
+PRINT STYLES
+========================================== */
+@media print {
+.app-header, .bottom-nav, .header-actions { display: none !important; }
+body { background: white !important; color: black !important; }
+.page { display: block !important; page-break-after: always; }
+.main-content { padding: 0 !important; }
+}
+</style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="app-header">
-    <div class="header-content">
-      <div class="logo">
-        <div class="logo-icon">📚</div>
-        <span>برنامه امتحانات</span>
-      </div>
-      <div class="header-actions">
-        <div class="streak-display" id="streakDisplay">
-          🔥 <span id="streakCount">0</span> روز
-        </div>
-        <button class="icon-btn" id="themeToggle" title="تغییر تم">
-          <span id="themeIcon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="main-content">
-    <div class="container">
-      
-      <!-- Dashboard Page -->
-      <div id="dashboardPage" class="page active">
-        <div class="section-header">
-          <h2 class="section-title">داشبورد</h2>
-        </div>
-
-        <!-- Stats Grid -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon">⏱️</div>
-            <div class="stat-value" id="todayHours">0</div>
-            <div class="stat-label">ساعت مطالعه امروز</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">🍅</div>
-            <div class="stat-value" id="todayPomodoros">0</div>
-            <div class="stat-label">پومودورو امروز</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">📝</div>
-            <div class="stat-value" id="totalExams">0</div>
-            <div class="stat-label">امتحانات باقی‌مانده</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">✅</div>
-            <div class="stat-value" id="completedTasks">0</div>
-            <div class="stat-label">تسک‌های تکمیل شده</div>
-          </div>
-        </div>
-
-        <!-- Upcoming Exam -->
-        <div class="section-header">
-          <h3 class="section-title">نزدیک‌ترین امتحان</h3>
-        </div>
-        <div id="upcomingExam"></div>
-
-        <!-- Recent Activity -->
-        <div class="section-header" style="margin-top: 32px;">
-          <h3 class="section-title">فعالیت‌های اخیر</h3>
-        </div>
-        <div id="recentActivity" class="card">
-          <p style="color: var(--text-secondary); text-align: center;">بزودی...</p>
-        </div>
-      </div>
-
-      <!-- Exams Page -->
-      <div id="examsPage" class="page">
-        <div class="section-header">
-          <h2 class="section-title">امتحانات من</h2>
-          <button class="btn btn-primary" id="addExamBtn">
-            ➕ افزودن امتحان
-          </button>
-        </div>
-        <div id="examsList" class="exams-grid"></div>
-      </div>
-
-      <!-- Exam Detail Page -->
-      <div id="examDetailPage" class="page">
-        <button class="btn btn-secondary" id="backToExams" style="margin-bottom: 20px;">
-          ← بازگشت
-        </button>
-        <div id="examDetailContent"></div>
-      </div>
-
-      <!-- Pomodoro Page -->
-      <div id="pomodoroPage" class="page">
-        <div class="timer-container">
-          <div class="timer-mode-tabs">
-            <button class="timer-mode-btn active" data-mode="focus">
-              تمرکز (25)
-            </button>
-            <button class="timer-mode-btn" data-mode="short">
-              استراحت کوتاه (5)
-            </button>
-            <button class="timer-mode-btn" data-mode="long">
-              استراحت بلند (15)
-            </button>
-          </div>
-
-          <div class="timer-display" id="timerDisplay">25:00</div>
-
-          <div class="timer-controls">
-            <button class="timer-btn timer-btn-primary" id="startTimer">
-              ▶️ شروع
-            </button>
-            <button class="timer-btn timer-btn-secondary" id="resetTimer">
-              🔄 ریست
-            </button>
-          </div>
-
-          <div style="text-align: center; margin: 24px 0;">
-            <button class="btn btn-outline" id="focusModeBtn">
-              🎯 حالت تمرکز
-            </button>
-          </div>
-
-          <div class="timer-info">
-            <div class="timer-stat">
-              <div class="timer-stat-value" id="sessionCount">0</div>
-              <div class="timer-stat-label">جلسه امروز</div>
-            </div>
-            <div class="timer-stat">
-              <div class="timer-stat-value" id="totalMinutes">0</div>
-              <div class="timer-stat-label">دقیقه کل</div>
-            </div>
-            <div class="timer-stat">
-              <div class="timer-stat-value" id="streakDays">0</div>
-              <div class="timer-stat-label">استریک</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Stats Page -->
-      <div id="statsPage" class="page">
-        <div class="section-header">
-          <h2 class="section-title">آمار و پیشرفت</h2>
-        </div>
-
-        <div class="card" style="margin-bottom: 24px;">
-          <h3 style="margin-bottom: 16px;">📊 آمار کلی</h3>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon">📚</div>
-              <div class="stat-value" id="totalStudyHours">0</div>
-              <div class="stat-label">کل ساعات مطالعه</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon">🎯</div>
-              <div class="stat-value" id="totalCompleted">0</div>
-              <div class="stat-label">تسک‌های انجام شده</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon">🔥</div>
-              <div class="stat-value" id="maxStreak">0</div>
-              <div class="stat-label">بیشترین استریک</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon">⭐</div>
-              <div class="stat-value" id="achievementsUnlocked">0</div>
-              <div class="stat-label">دستاوردها</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-header">
-          <h3 class="section-title">🏆 دستاوردها</h3>
-        </div>
-        <div class="achievements-grid" id="achievementsList"></div>
-      </div>
-
-      <!-- Settings Page -->
-      <div id="settingsPage" class="page">
-        <div class="section-header">
-          <h2 class="section-title">تنظیمات</h2>
-        </div>
-
-        <div class="card" style="margin-bottom: 16px;">
-          <h3 style="margin-bottom: 16px;">⚙️ تنظیمات عمومی</h3>
-          <div class="form-group">
-            <label class="form-label">مدت زمان تمرکز (دقیقه)</label>
-            <input type="number" class="form-input" id="focusDuration" value="25" min="1" max="60">
-          </div>
-          <div class="form-group">
-            <label class="form-label">مدت زمان استراحت کوتاه (دقیقه)</label>
-            <input type="number" class="form-input" id="shortBreakDuration" value="5" min="1" max="30">
-          </div>
-          <div class="form-group">
-            <label class="form-label">مدت زمان استراحت بلند (دقیقه)</label>
-            <input type="number" class="form-input" id="longBreakDuration" value="15" min="1" max="60">
-          </div>
-        </div>
-
-        <div class="card" style="margin-bottom: 16px;">
-          <h3 style="margin-bottom: 16px;">💾 مدیریت داده‌ها</h3>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <button class="btn btn-primary" id="exportData">
-              📥 دریافت خروجی
-            </button>
-            <button class="btn btn-secondary" id="importData">
-              📤 بارگذاری داده
-            </button>
-            <button class="btn btn-outline" id="clearData" style="border-color: var(--danger); color: var(--danger);">
-              🗑️ پاک کردن همه
-            </button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom: 16px;">ℹ️ درباره برنامه</h3>
-          <p style="color: var(--text-secondary); line-height: 1.8;">
-            <strong>برنامه امتحانات</strong> - یک PWA حرفه‌ای برای مدیریت امتحانات و مطالعه<br>
-            نسخه: 2.0.0<br>
-            ساخته شده با ❤️
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </main>
-
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-page="dashboardPage">
-      <span class="icon">🏠</span>
-      <span>داشبورد</span>
-    </button>
-    <button class="nav-item" data-page="examsPage">
-      <span class="icon">📝</span>
-      <span>امتحانات</span>
-    </button>
-    <button class="nav-item" data-page="pomodoroPage">
-      <span class="icon">🍅</span>
-      <span>پومودورو</span>
-    </button>
-    <button class="nav-item" data-page="statsPage">
-      <span class="icon">📊</span>
-      <span>آمار</span>
-    </button>
-    <button class="nav-item" data-page="settingsPage">
-      <span class="icon">⚙️</span>
-      <span>تنظیمات</span>
-    </button>
-  </nav>
-
-  <!-- Add Exam Modal -->
-  <div class="modal-overlay" id="addExamModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">➕ افزودن امتحان جدید</h3>
-        <button class="modal-close" onclick="closeModal('addExamModal')">×</button>
-      </div>
-      <form id="addExamForm">
-        <div class="form-group">
-          <label class="form-label">نام درس *</label>
-          <input type="text" class="form-input" id="examName" required placeholder="مثلاً: ریاضی">
-        </div>
-        <div class="form-group">
-          <label class="form-label">تاریخ امتحان *</label>
-          <input type="date" class="form-input" id="examDate" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">توضیحات</label>
-          <textarea class="form-textarea" id="examDescription" placeholder="توضیحات اضافی..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">
-          ذخیره امتحان
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Task Modal -->
-  <div class="modal-overlay" id="addTaskModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">➕ افزودن تسک جدید</h3>
-        <button class="modal-close" onclick="closeModal('addTaskModal')">×</button>
-      </div>
-      <form id="addTaskForm">
-        <div class="form-group">
-          <label class="form-label">عنوان تسک *</label>
-          <input type="text" class="form-input" id="taskTitle" required placeholder="مثلاً: مطالعه فصل ۱">
-        </div>
-        <div class="form-group">
-          <label class="form-label">تعداد پومودورو</label>
-          <input type="number" class="form-input" id="taskPomodoros" value="2" min="1" max="20">
-        </div>
-        <div class="form-group">
-          <label class="form-label">توضیحات</label>
-          <textarea class="form-textarea" id="taskDescription" placeholder="توضیحات..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">
-          افزودن تسک
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Focus Mode Overlay -->
-  <div class="focus-mode-overlay" id="focusModeOverlay">
-    <button class="exit-focus" id="exitFocus">×</button>
-    <div class="focus-task-name" id="focusTaskName">وقت تمرکز!</div>
-    <div class="focus-timer" id="focusTimerDisplay">25:00</div>
-    <div class="timer-controls">
-      <button class="timer-btn timer-btn-primary" id="focusStartBtn">
-        ▶️ شروع
-      </button>
-      <button class="timer-btn timer-btn-secondary" id="focusResetBtn">
-        🔄 ریست
-      </button>
-    </div>
-  </div>
-
-  <!-- FAB Button -->
-  <button class="fab" id="quickAddBtn" title="افزودن سریع">➕</button>
-
-  <script>
-    // ==================== State Management ====================
-    const AppState = {
-      exams: [],
-      tasks: {},
-      settings: {
-        focusDuration: 25,
-        shortBreakDuration: 5,
-        longBreakDuration: 15,
-        theme: 'light'
-      },
-      stats: {
-        todayPomodoros: 0,
-        todayMinutes: 0,
-        totalPomodoros: 0,
-        totalMinutes: 0,
-        streak: 0,
-        maxStreak: 0,
-        lastStudyDate: null,
-        achievements: []
-      },
-      timer: {
-        mode: 'focus',
-        isRunning: false,
-        isPaused: false,
-        timeLeft: 25 * 60,
-        currentExamId: null,
-        currentTaskId: null
-      },
-      currentExam: null
-    };
-
-    // ==================== Data Persistence ====================
-    function saveState() {
-      localStorage.setItem('examAppState', JSON.stringify(AppState));
-    }
-
-    function loadState() {
-      const saved = localStorage.getItem('examAppState');
-      if (saved) {
-        const loaded = JSON.parse(saved);
-        Object.assign(AppState, loaded);
-        
-        // Update today's stats if new day
-        const today = new Date().toDateString();
-        if (AppState.stats.lastStudyDate !== today) {
-          // Calculate streak
-          const lastDate = new Date(AppState.stats.lastStudyDate || today);
-          const daysDiff = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
-          
-          if (daysDiff === 1) {
-            AppState.stats.streak++;
-            if (AppState.stats.streak > AppState.stats.maxStreak) {
-              AppState.stats.maxStreak = AppState.stats.streak;
-            }
-          } else if (daysDiff > 1) {
-            AppState.stats.streak = 0;
-          }
-          
-          AppState.stats.todayPomodoros = 0;
-          AppState.stats.todayMinutes = 0;
-          AppState.stats.lastStudyDate = today;
-          saveState();
-        }
-      }
-      applyTheme(AppState.settings.theme);
-      updateAllUI();
-    }
-
-    // ==================== Theme ====================
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
-      AppState.settings.theme = theme;
-      saveState();
-    }
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const newTheme = AppState.settings.theme === 'light' ? 'dark' : 'light';
-      applyTheme(newTheme);
-    });
-
-    // ==================== Navigation ====================
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const page = item.dataset.page;
-        navigateTo(page);
-        
-        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-      });
-    });
-
-    function navigateTo(pageId) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-      
-      if (pageId === 'dashboardPage') updateDashboard();
-      if (pageId === 'examsPage') renderExamsList();
-      if (pageId === 'statsPage') renderStats();
-    }
-
-    // ==================== Exams Management ====================
-    document.getElementById('addExamBtn').addEventListener('click', () => {
-      openModal('addExamModal');
-    });
-
-    document.getElementById('addExamForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      
-      const exam = {
-        id: Date.now().toString(),
-        name: document.getElementById('examName').value,
-        date: document.getElementById('examDate').value,
-        description: document.getElementById('examDescription').value,
-        createdAt: new Date().toISOString(),
-        progress: 0
-      };
-      
-      AppState.exams.push(exam);
-      AppState.tasks[exam.id] = [];
-      saveState();
-      
-      closeModal('addExamModal');
-      document.getElementById('addExamForm').reset();
-      renderExamsList();
-      updateDashboard();
-    });
-
-    function renderExamsList() {
-      const container = document.getElementById('examsList');
-      
-      if (AppState.exams.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state" style="grid-column: 1/-1;">
-            <div class="empty-icon">📚</div>
-            <h3 class="empty-title">هنوز امتحانی نداری!</h3>
-            <p class="empty-text">با دکمه بالا اولین امتحانت رو اضافه کن</p>
-          </div>
-        `;
-        return;
-      }
-      
-      const sorted = [...AppState.exams].sort((a, b) => 
-        new Date(a.date) - new Date(b.date)
-      );
-      
-      container.innerHTML = sorted.map(exam => {
-        const daysLeft = Math.ceil((new Date(exam.date) - new Date()) / (1000 * 60 * 60 * 24));
-        const urgency = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'soon' : 'normal';
-        const tasks = AppState.tasks[exam.id] || [];
-        const completed = tasks.filter(t => t.completed).length;
-        const progress = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
-        
-        return `
-          <div class="exam-card ${urgency}" onclick="openExamDetail('${exam.id}')">
-            <div class="exam-header">
-              <div>
-                <h3 class="exam-title">${exam.name}</h3>
-                <div class="exam-date">📅 ${formatDate(exam.date)}</div>
-              </div>
-              <div class="countdown ${urgency}">
-                ⏰ ${daysLeft} روز
-              </div>
-            </div>
-            <div class="progress-section">
-              <div class="progress-bar">
-                <div class="progress-fill" style="width: ${progress}%"></div>
-              </div>
-              <div class="progress-text">
-                <span>پیشرفت</span>
-                <span>${progress}%</span>
-              </div>
-            </div>
-            <div class="tasks-count">
-              <span>📝 ${tasks.length} تسک</span>
-              <span>•</span>
-              <span>✅ ${completed} تکمیل شده</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openExamDetail(examId) {
-      AppState.currentExam = examId;
-      renderExamDetail();
-      navigateTo('examDetailPage');
-    }
-
-    function renderExamDetail() {
-      const exam = AppState.exams.find(e => e.id === AppState.currentExam);
-      if (!exam) return;
-      
-      const tasks = AppState.tasks[exam.id] || [];
-      const daysLeft = Math.ceil((new Date(exam.date) - new Date()) / (1000 * 60 * 60 * 24));
-      const urgency = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'soon' : 'normal';
-      
-      const container = document.getElementById('examDetailContent');
-      container.innerHTML = `
-        <div class="card" style="margin-bottom: 24px;">
-          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
-            <div>
-              <h2 style="font-size: 2rem; margin-bottom: 8px;">${exam.name}</h2>
-              <div style="color: var(--text-secondary); display: flex; gap: 16px; flex-wrap: wrap;">
-                <span>📅 ${formatDate(exam.date)}</span>
-                <span class="countdown ${urgency}">⏰ ${daysLeft} روز باقی‌مانده</span>
-              </div>
-            </div>
-            <button class="icon-btn" onclick="deleteExam('${exam.id}')" title="حذف امتحان">
-              🗑️
-            </button>
-          </div>
-          ${exam.description ? `<p style="color: var(--text-secondary); margin-top: 12px;">${exam.description}</p>` : ''}
-        </div>
-
-        <div class="section-header">
-          <h3 class="section-title">لیست تسک‌ها</h3>
-          <button class="btn btn-primary" onclick="openAddTaskModal()">
-            ➕ افزودن تسک
-          </button>
-        </div>
-
-        <div class="task-list">
-          ${tasks.length === 0 ? `
-            <div class="empty-state">
-              <div class="empty-icon">📝</div>
-              <h3 class="empty-title">هنوز تسکی نداری!</h3>
-              <p class="empty-text">برای این امتحان تسک اضافه کن</p>
-            </div>
-          ` : tasks.map(task => `
-            <div class="task-item ${task.completed ? 'completed' : ''}">
-              <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
-                   onclick="toggleTask('${exam.id}', '${task.id}')">
-              </div>
-              <div class="task-content">
-                <div class="task-title">${task.title}</div>
-                <div class="task-meta">
-                  <span>🍅 ${task.pomodoros} پومودورو</span>
-                  ${task.description ? `<span>• ${task.description}</span>` : ''}
-                </div>
-              </div>
-              <button class="icon-btn" onclick="deleteTask('${exam.id}', '${task.id}')" 
-                      style="margin-right: auto;">
-                🗑️
-              </button>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function openAddTaskModal() {
-      openModal('addTaskModal');
-    }
-
-    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      
-      const task = {
-        id: Date.now().toString(),
-        title: document.getElementById('taskTitle').value,
-        pomodoros: parseInt(document.getElementById('taskPomodoros').value),
-        description: document.getElementById('taskDescription').value,
-        completed: false,
-        createdAt: new Date().toISOString()
-      };
-      
-      if (!AppState.tasks[AppState.currentExam]) {
-        AppState.tasks[AppState.currentExam] = [];
-      }
-      
-      AppState.tasks[AppState.currentExam].push(task);
-      saveState();
-      
-      closeModal('addTaskModal');
-      document.getElementById('addTaskForm').reset();
-      renderExamDetail();
-      updateDashboard();
-    });
-
-    function toggleTask(examId, taskId) {
-      const task = AppState.tasks[examId].find(t => t.id === taskId);
-      if (task) {
-        task.completed = !task.completed;
-        saveState();
-        renderExamDetail();
-        updateDashboard();
-      }
-    }
-
-    function deleteTask(examId, taskId) {
-      if (confirm('آیا مطمئنی که می‌خوای این تسک رو حذف کنی؟')) {
-        AppState.tasks[examId] = AppState.tasks[examId].filter(t => t.id !== taskId);
-        saveState();
-        renderExamDetail();
-        updateDashboard();
-      }
-    }
-
-    function deleteExam(examId) {
-      if (confirm('آیا مطمئنی که می‌خوای این امتحان رو حذف کنی؟')) {
-        AppState.exams = AppState.exams.filter(e => e.id !== examId);
-        delete AppState.tasks[examId];
-        saveState();
-        navigateTo('examsPage');
-        renderExamsList();
-        updateDashboard();
-      }
-    }
-
-    document.getElementById('backToExams').addEventListener('click', () => {
-      navigateTo('examsPage');
-    });
-
-    // ==================== Pomodoro Timer ====================
-    let timerInterval = null;
-
-    document.querySelectorAll('.timer-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mode = btn.dataset.mode;
-        setTimerMode(mode);
-        
-        document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      });
-    });
-
-    function setTimerMode(mode) {
-      AppState.timer.mode = mode;
-      let duration;
-      
-      if (mode === 'focus') {
-        duration = AppState.settings.focusDuration;
-      } else if (mode === 'short') {
-        duration = AppState.settings.shortBreakDuration;
-      } else {
-        duration = AppState.settings.longBreakDuration;
-      }
-      
-      AppState.timer.timeLeft = duration * 60;
-      updateTimerDisplay();
-    }
-
-    function updateTimerDisplay() {
-      const minutes = Math.floor(AppState.timer.timeLeft / 60);
-      const seconds = AppState.timer.timeLeft % 60;
-      const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      
-      document.getElementById('timerDisplay').textContent = display;
-      document.getElementById('focusTimerDisplay').textContent = display;
-      
-      if (AppState.timer.timeLeft === 0) {
-        stopTimer();
-        playSound();
-        showNotification('⏰ زمان تمام شد!', 'وقت استراحت یا شروع جلسه بعدی!');
-        
-        if (AppState.timer.mode === 'focus') {
-          AppState.stats.todayPomodoros++;
-          AppState.stats.totalPomodoros++;
-          checkAchievements();
-          updateDashboard();
-        }
-      }
-    }
-
-    document.getElementById('startTimer').addEventListener('click', () => {
-      if (!AppState.timer.isRunning) {
-        startTimer();
-      } else {
-        pauseTimer();
-      }
-    });
-
-    document.getElementById('focusStartBtn').addEventListener('click', () => {
-      if (!AppState.timer.isRunning) {
-        startTimer();
-      } else {
-        pauseTimer();
-      }
-    });
-
-    document.getElementById('resetTimer').addEventListener('click', resetTimer);
-    document.getElementById('focusResetBtn').addEventListener('click', resetTimer);
-
-    function startTimer() {
-      AppState.timer.isRunning = true;
-      document.getElementById('startTimer').innerHTML = '⏸️ توقف';
-      document.getElementById('focusStartBtn').innerHTML = '⏸️ توقف';
-      
-      timerInterval = setInterval(() => {
-        if (AppState.timer.timeLeft > 0) {
-          AppState.timer.timeLeft--;
-          updateTimerDisplay();
-          
-          if (AppState.timer.mode === 'focus') {
-            AppState.stats.todayMinutes = Math.floor((AppState.settings.focusDuration * 60 - AppState.timer.timeLeft) / 60);
-            AppState.stats.totalMinutes++;
-            updateDashboard();
-          }
-        }
-      }, 1000);
-    }
-
-    function pauseTimer() {
-      AppState.timer.isRunning = false;
-      clearInterval(timerInterval);
-      document.getElementById('startTimer').innerHTML = '▶️ ادامه';
-      document.getElementById('focusStartBtn').innerHTML = '▶️ ادامه';
-    }
-
-    function stopTimer() {
-      AppState.timer.isRunning = false;
-      clearInterval(timerInterval);
-      document.getElementById('startTimer').innerHTML = '▶️ شروع';
-      document.getElementById('focusStartBtn').innerHTML = '▶️ شروع';
-      saveState();
-    }
-
-    function resetTimer() {
-      stopTimer();
-      setTimerMode(AppState.timer.mode);
-    }
-
-    // Focus Mode
-    document.getElementById('focusModeBtn').addEventListener('click', () => {
-      document.getElementById('focusModeOverlay').classList.add('active');
-    });
-
-    document.getElementById('exitFocus').addEventListener('click', () => {
-      document.getElementById('focusModeOverlay').classList.remove('active');
-    });
-
-    // ==================== Dashboard ====================
-    function updateDashboard() {
-      // Stats
-      document.getElementById('todayHours').textContent = Math.floor(AppState.stats.todayMinutes / 60);
-      document.getElementById('todayPomodoros').textContent = AppState.stats.todayPomodoros;
-      document.getElementById('totalExams').textContent = AppState.exams.length;
-      
-      let totalCompleted = 0;
-      Object.values(AppState.tasks).forEach(tasks => {
-        totalCompleted += tasks.filter(t => t.completed).length;
-      });
-      document.getElementById('completedTasks').textContent = totalCompleted;
-      
-      // Streak
-      document.getElementById('streakCount').textContent = AppState.stats.streak;
-      
-      // Timer stats
-      document.getElementById('sessionCount').textContent = AppState.stats.todayPomodoros;
-      document.getElementById('totalMinutes').textContent = AppState.stats.todayMinutes;
-      document.getElementById('streakDays').textContent = AppState.stats.streak;
-      
-      // Upcoming exam
-      const upcoming = document.getElementById('upcomingExam');
-      if (AppState.exams.length === 0) {
-        upcoming.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon">📚</div>
-            <p class="empty-text">هنوز امتحانی اضافه نکردی</p>
-          </div>
-        `;
-      } else {
-        const sorted = [...AppState.exams].sort((a, b) => new Date(a.date) - new Date(b.date));
-        const next = sorted[0];
-        const daysLeft = Math.ceil((new Date(next.date) - new Date()) / (1000 * 60 * 60 * 24));
-        const urgency = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'soon' : 'normal';
-        const tasks = AppState.tasks[next.id] || [];
-        const completed = tasks.filter(t => t.completed).length;
-        const progress = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
-        
-        upcoming.innerHTML = `
-          <div class="exam-card ${urgency}" onclick="openExamDetail('${next.id}')">
-            <div class="exam-header">
-              <div>
-                <h3 class="exam-title">${next.name}</h3>
-                <div class="exam-date">📅 ${formatDate(next.date)}</div>
-              </div>
-              <div class="countdown ${urgency}">
-                ⏰ ${daysLeft} روز
-              </div>
-            </div>
-            <div class="progress-section">
-              <div class="progress-bar">
-                <div class="progress-fill" style="width: ${progress}%"></div>
-              </div>
-              <div class="progress-text">
-                <span>پیشرفت</span>
-                <span>${progress}%</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    // ==================== Stats & Achievements ====================
-    const achievements = [
-      { id: 'first_exam', name: 'اولین امتحان', icon: '📚', condition: () => AppState.exams.length >= 1 },
-      { id: 'first_pomodoro', name: 'اولین پومودورو', icon: '🍅', condition: () => AppState.stats.totalPomodoros >= 1 },
-      { id: 'streak_3', name: '۳ روز پشت هم', icon: '🔥', condition: () => AppState.stats.streak >= 3 },
-      { id: 'streak_7', name: '۷ روز پشت هم', icon: '🔥', condition: () => AppState.stats.streak >= 7 },
-      { id: 'pomodoro_10', name: '۱۰ پومودورو', icon: '🎯', condition: () => AppState.stats.totalPomodoros >= 10 },
-      { id: 'pomodoro_50', name: '۵۰ پومودورو', icon: '⭐', condition: () => AppState.stats.totalPomodoros >= 50 },
-      { id: 'tasks_20', name: '۲۰ تسک تکمیل شده', icon: '✅', condition: () => {
-        let total = 0;
-        Object.values(AppState.tasks).forEach(tasks => {
-          total += tasks.filter(t => t.completed).length;
-        });
-        return total >= 20;
-      }},
-      { id: 'dedicated', name: 'دانشجوی سخت‌کوش', icon: '💪', condition: () => AppState.stats.totalMinutes >= 1500 }
-    ];
-
-    function checkAchievements() {
-      achievements.forEach(ach => {
-        if (ach.condition() && !AppState.stats.achievements.includes(ach.id)) {
-          AppState.stats.achievements.push(ach.id);
-          showNotification('🏆 دستاورد جدید!', ach.name);
-        }
-      });
-      saveState();
-    }
-
-    function renderStats() {
-      document.getElementById('totalStudyHours').textContent = Math.floor(AppState.stats.totalMinutes / 60);
-      
-      let totalCompleted = 0;
-      Object.values(AppState.tasks).forEach(tasks => {
-        totalCompleted += tasks.filter(t => t.completed).length;
-      });
-      document.getElementById('totalCompleted').textContent = totalCompleted;
-      document.getElementById('maxStreak').textContent = AppState.stats.maxStreak;
-      document.getElementById('achievementsUnlocked').textContent = AppState.stats.achievements.length;
-      
-      const achContainer = document.getElementById('achievementsList');
-      achContainer.innerHTML = achievements.map(ach => {
-        const unlocked = AppState.stats.achievements.includes(ach.id);
-        return `
-          <div class="achievement-badge ${unlocked ? 'unlocked' : ''}">
-            <div class="achievement-icon">${ach.icon}</div>
-            <div class="achievement-name">${ach.name}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ==================== Settings ====================
-    document.getElementById('focusDuration').addEventListener('change', (e) => {
-      AppState.settings.focusDuration = parseInt(e.target.value);
-      saveState();
-    });
-
-    document.getElementById('shortBreakDuration').addEventListener('change', (e) => {
-      AppState.settings.shortBreakDuration = parseInt(e.target.value);
-      saveState();
-    });
-
-    document.getElementById('longBreakDuration').addEventListener('change', (e) => {
-      AppState.settings.longBreakDuration = parseInt(e.target.value);
-      saveState();
-    });
-
-    document.getElementById('exportData').addEventListener('click', () => {
-      const data = JSON.stringify(AppState, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `exam-app-backup-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('importData').addEventListener('click', () => {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'application/json';
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const imported = JSON.parse(event.target.result);
-            Object.assign(AppState, imported);
-            saveState();
-            updateAllUI();
-            alert('✅ داده‌ها با موفقیت بارگذاری شدند!');
-          } catch (error) {
-            alert('❌ خطا در بارگذاری فایل!');
-          }
-        };
-        reader.readAsText(file);
-      };
-      input.click();
-    });
-
-    document.getElementById('clearData').addEventListener('click', () => {
-      if (confirm('⚠️ آیا مطمئنی که می‌خوای همه داده‌ها رو پاک کنی؟ این عمل قابل بازگشت نیست!')) {
-        localStorage.clear();
-        location.reload();
-      }
-    });
-
-    // Quick add FAB
-    document.getElementById('quickAddBtn').addEventListener('click', () => {
-      openModal('addExamModal');
-    });
-
-    // ==================== Utility Functions ====================
-    function formatDate(dateStr) {
-      const date = new Date(dateStr);
-      return date.toLocaleDateString('fa-IR');
-    }
-
-    function openModal(modalId) {
-      document.getElementById(modalId).classList.add('active');
-    }
-
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('active');
-    }
-
-    function playSound() {
-      // Browser notification sound
-      const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIHWq+7OScSggPU6vo87pqGwU7k9nzzXkqBSd6y/HajDwIEF621OyoVxQLSKHh8L1mGwUrgs//');
-      audio.play().catch(() => {});
-    }
-
-    function showNotification(title, body) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body, icon: '/icon-192.png' });
-      }
-    }
-
-    function updateAllUI() {
-      updateDashboard();
-      renderExamsList();
-      renderStats();
-      
-      // Update settings inputs
-      document.getElementById('focusDuration').value = AppState.settings.focusDuration;
-      document.getElementById('shortBreakDuration').value = AppState.settings.shortBreakDuration;
-      document.getElementById('longBreakDuration').value = AppState.settings.longBreakDuration;
-    }
-
-    // ==================== Initialize ====================
-    window.addEventListener('load', () => {
-      loadState();
-      
-      // Request notification permission
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
-      }
-      
-      // Register service worker
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js');
-      }
-    });
-
-    // Save state before unload
-    window.addEventListener('beforeunload', saveState);
-  </script>
+<!-- ========== HEADER ========== -->
+<header class="app-header">
+<div class="header-inner">
+<div class="logo">
+<div class="logo-icon">📚</div>
+<div>
+<div class="logo-text">برنامه تابستان ۱۴۰۴</div>
+<div class="logo-sub">۵ مرداد تا ۳۱ شهریور • ۸ هفته</div>
+</div>
+</div>
+<div class="header-actions">
+<button class="icon-btn" onclick="exportData()" title="خروجی اطلاعات">💾</button>
+<button class="icon-btn" onclick="toggleTheme()" title="تغییر تم" id="themeBtn">🌙</button>
+</div>
+</div>
+</header>
+
+<!-- ========== TOAST ========== -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<main class="main-content">
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+<div class="page-header">
+<div class="page-title">📊 داشبورد</div>
+<div class="page-subtitle">نمای کلی پیشرفت مطالعه تابستانی</div>
+</div>
+
+<!-- Honesty Box -->
+<div class="honesty-box">
+<div class="hb-title">⚠️ تحلیل صادقانه</div>
+<p>
+با ۳۲۰ ساعت مفید در تابستان و سبک یادگیری عمیق شما، جمع کردن <strong>کامل</strong> تمام مباحث دهم و یازدهم ممکن نیست.
+این برنامه بر اساس <strong>اولویت‌بندی کنکوری</strong> طراحی شده: مباحث پرتکرار و پیش‌نیاز دوازدهم در اولویت اول هستند.
+حدود ۸۰٪ مباحث مهم تا پایان تابستان پوشش داده می‌شود و ۲۰٪ باقیمانده در مهر تکمیل خواهد شد.
+</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-row" id="dashStats">
+<div class="stat-card">
+<div class="stat-accent" style="background: var(--gradient-primary)"></div>
+<div class="stat-icon-wrap" style="background: var(--primary-light); color: var(--primary);">📅</div>
+<div class="stat-value" id="statDaysLeft">57</div>
+<div class="stat-label">روز باقیمانده</div>
+</div>
+<div class="stat-card">
+<div class="stat-accent" style="background: var(--gradient-success)"></div>
+<div class="stat-icon-wrap" style="background: var(--success-light); color: var(--success);">✅</div>
+<div class="stat-value" id="statDone">0</div>
+<div class="stat-label">تسک تکمیل شده</div>
+</div>
+<div class="stat-card">
+<div class="stat-accent" style="background: var(--gradient-warning)"></div>
+<div class="stat-icon-wrap" style="background: var(--warning-light); color: var(--warning);">⏱️</div>
+<div class="stat-value" id="statHours">0</div>
+<div class="stat-label">ساعت مطالعه</div>
+</div>
+<div class="stat-card">
+<div class="stat-accent" style="background: var(--gradient-danger)"></div>
+<div class="stat-icon-wrap" style="background: var(--danger-light); color: var(--danger);">📝</div>
+<div class="stat-value" id="statTests">0</div>
+<div class="stat-label">تست زده شده</div>
+</div>
+</div>
+
+<!-- Overall Progress -->
+<div class="section">
+<div class="section-head">
+<div class="section-title">📈 پیشرفت کلی</div>
+<span class="fw-800 text-primary" id="overallPercent">0%</span>
+</div>
+<div class="course-progress-bar" style="height: 10px;">
+<div class="course-progress-fill" id="overallBar" style="width: 0%; background: var(--gradient-primary);"></div>
+</div>
+</div>
+
+<!-- Course Cards -->
+<div class="section">
+<div class="section-head">
+<div class="section-title">📚 پیشرفت دروس</div>
+</div>
+<div class="courses-grid" id="coursesGrid">
+<!-- Generated by JS -->
+</div>
+</div>
+</div>
+
+<!-- ===== PAGE: DAILY ===== -->
+<div class="page" id="page-daily">
+<div class="page-header">
+<div class="page-title">📋 برنامه روزانه</div>
+<div class="page-subtitle">برنامه امروز و روزهای آینده</div>
+</div>
+
+<div class="info-box mb-24">
+<div class="ib-title">ℹ️ نکته مهم</div>
+<p style="font-size: 0.85rem; color: var(--text-secondary);">
+روزهای باشگاه (شنبه، دوشنبه، چهارشنبه، جمعه): حداکثر ۴.۵ ساعت مطالعه |
+روزهای بدون باشگاه (یکشنبه، سه‌شنبه، پنج‌شنبه): حداکثر ۷.۵ ساعت مطالعه
+</p>
+</div>
+
+<!-- Day selector -->
+<div class="tabs" id="dayTabs">
+<!-- Generated by JS -->
+</div>
+
+<div id="dailyContent">
+<!-- Generated by JS -->
+</div>
+</div>
+
+<!-- ===== PAGE: WEEKLY ===== -->
+<div class="page" id="page-weekly">
+<div class="page-header">
+<div class="page-title">📅 برنامه هفتگی</div>
+<div class="page-subtitle">نمای هفتگی مطالعه</div>
+</div>
+
+<div class="weekly-nav">
+<button class="week-nav-btn" onclick="changeWeek(-1)">→</button>
+<span class="week-label" id="weekLabel">هفته ۱</span>
+<button class="week-nav-btn" onclick="changeWeek(1)">←</button>
+</div>
+
+<div class="weekly-table-wrap">
+<table class="weekly-table" id="weeklyTable">
+<!-- Generated by JS -->
+</table>
+</div>
+</div>
+
+<!-- ===== PAGE: REVIEWS ===== -->
+<div class="page" id="page-reviews">
+<div class="page-header">
+<div class="page-title">🔄 مرورها</div>
+<div class="page-subtitle">زمان‌بندی مرور هفتگی و جبرانی</div>
+</div>
+
+<div class="info-box mb-24">
+<div class="ib-title">📌 سیستم مرور</div>
+<p style="font-size: 0.85rem; color: var(--text-secondary);">
+هر پنج‌شنبه بعدازظهر: مرور مباحث همان هفته (۲ ساعت)<br>
+هر دو هفته: یک نیم‌روز جبرانی/مرور عمیق<br>
+آخر هر ماه: آزمون جامع از مباحث خوانده شده
+</p>
+</div>
+
+<div class="review-timeline" id="reviewTimeline">
+<!-- Generated by JS -->
+</div>
+</div>
+
+<!-- ===== PAGE: STATS ===== -->
+<div class="page" id="page-stats">
+<div class="page-header">
+<div class="page-title">📊 آمار و تحلیل</div>
+<div class="page-subtitle">تحلیل سختی فصول و آمار مطالعه</div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+<button class="tab-btn active" onclick="switchStatTab('analysis')">تحلیل فصول</button>
+<button class="tab-btn" onclick="switchStatTab('progress')">نمودار پیشرفت</button>
+<button class="tab-btn" onclick="switchStatTab('monthly')">تقویم ماهانه</button>
+</div>
+
+<!-- Tab: Analysis -->
+<div class="tab-content active" id="statTab-analysis">
+<div class="section-head mb-16">
+<div class="section-title">🔬 تحلیل فصول قبل از برنامه‌ریزی</div>
+</div>
+
+<div class="tabs mb-16" id="analysisTabs">
+<button class="tab-btn active" onclick="switchAnalysis('10')">پایه دهم</button>
+<button class="tab-btn" onclick="switchAnalysis('11')">پایه یازدهم</button>
+</div>
+
+<div id="analysisContent10" class="tab-content active">
+<div class="analysis-wrap" id="analysis10">
+<!-- Generated by JS -->
+</div>
+</div>
+<div id="analysisContent11" class="tab-content">
+<div class="analysis-wrap" id="analysis11">
+<!-- Generated by JS -->
+</div>
+</div>
+</div>
+
+<!-- Tab: Progress -->
+<div class="tab-content" id="statTab-progress">
+<div class="summary-grid" id="summaryGrid">
+<!-- Generated by JS -->
+</div>
+<div class="chart-card">
+<div class="chart-title">📊 درصد پیشرفت هر درس</div>
+<div class="bar-chart" id="progressChart">
+<!-- Generated by JS -->
+</div>
+</div>
+<div class="chart-card">
+<div class="chart-title">⏱️ ساعات مطالعه هفتگی</div>
+<div class="bar-chart" id="hoursChart">
+<!-- Generated by JS -->
+</div>
+</div>
+</div>
+
+<!-- Tab: Monthly -->
+<div class="tab-content" id="statTab-monthly">
+<div class="chart-card">
+<div class="month-header">
+<button class="week-nav-btn" onclick="changeMonth(-1)">→</button>
+<div class="month-title" id="monthTitle">مرداد ۱۴۰۴</div>
+<button class="week-nav-btn" onclick="changeMonth(1)">←</button>
+</div>
+<div class="cal-grid" id="calGrid">
+<!-- Generated by JS -->
+</div>
+</div>
+</div>
+</div>
+
+</main>
+
+<!-- ========== BOTTOM NAV ========== -->
+<nav class="bottom-nav">
+<button class="nav-btn active" onclick="switchPage('dashboard')">
+<span class="nav-icon">📊</span>
+<span>داشبورد</span>
+</button>
+<button class="nav-btn" onclick="switchPage('daily')">
+<span class="nav-icon">📋</span>
+<span>روزانه</span>
+</button>
+<button class="nav-btn" onclick="switchPage('weekly')">
+<span class="nav-icon">📅</span>
+<span>هفتگی</span>
+</button>
+<button class="nav-btn" onclick="switchPage('reviews')">
+<span class="nav-icon">🔄</span>
+<span>مرور</span>
+</button>
+<button class="nav-btn" onclick="switchPage('stats')">
+<span class="nav-icon">📈</span>
+<span>آمار</span>
+</button>
+</nav>
+
+<script>
+/**
+* ============================================================
+* برنامه مطالعه تابستان ۱۴۰۴ - کنکور ریاضی فیزیک
+* طراحی شده بر اساس تحلیل واقع‌بینانه
+* ============================================================
+*/
+
+// ==================== DATA STORE ====================
+
+/**
+* ساختار اصلی داده‌های برنامه
+* شامل تحلیل فصول، برنامه هفتگی، و وضعیت پیشرفت
+*/
+
+const STORAGE_KEY = 'summer1404_plan';
+
+// --- تحلیل فصول دهم ---
+const CHAPTERS_10 = [
+// ریاضی دهم
+{ id:'m10-1', course:'ریاضی', grade:10, ch:1, name:'مجموعه، الگو و دنباله', difficulty:2, hours:8, tests:80, priority:'high', color:'var(--primary)' },
+{ id:'m10-2', course:'ریاضی', grade:10, ch:2, name:'مثلثات', difficulty:4, hours:12, tests:120, priority:'high', color:'var(--primary)' },
+{ id:'m10-3', course:'ریاضی', grade:10, ch:3, name:'توان و ریشه', difficulty:3, hours:10, tests:100, priority:'high', color:'var(--primary)' },
+{ id:'m10-4', course:'ریاضی', grade:10, ch:4, name:'معادلات و نامعادلات', difficulty:3, hours:10, tests:100, priority:'high', color:'var(--primary)' },
+{ id:'m10-5', course:'ریاضی', grade:10, ch:5, name:'تابع', difficulty:4, hours:12, tests:110, priority:'high', color:'var(--primary)' },
+{ id:'m10-6', course:'ریاضی', grade:10, ch:6, name:'شمارش', difficulty:2, hours:6, tests:60, priority:'medium', color:'var(--primary)' },
+{ id:'m10-7', course:'ریاضی', grade:10, ch:7, name:'آمار و احتمال', difficulty:2, hours:6, tests:60, priority:'medium', color:'var(--primary)' },
+// فیزیک دهم
+{ id:'p10-1', course:'فیزیک', grade:10, ch:1, name:'فیزیک و اندازه‌گیری', difficulty:2, hours:6, tests:50, priority:'medium', color:'var(--success)' },
+{ id:'p10-2', course:'فیزیک', grade:10, ch:2, name:'ویژگی‌های فیزیکی مواد', difficulty:3, hours:14, tests:120, priority:'high', color:'var(--success)' },
+{ id:'p10-3', course:'فیزیک', grade:10, ch:3, name:'کار، انرژی و توان', difficulty:4, hours:14, tests:120, priority:'high', color:'var(--success)' },
+{ id:'p10-4', course:'فیزیک', grade:10, ch:4, name:'دما و گرما', difficulty:3, hours:12, tests:100, priority:'high', color:'var(--success)' },
+// شیمی دهم
+{ id:'c10-1', course:'شیمی', grade:10, ch:1, name:'کیهان زادگاه الفبای هستی', difficulty:3, hours:14, tests:100, priority:'high', color:'var(--warning)' },
+{ id:'c10-2', course:'شیمی', grade:10, ch:2, name:'رد پای گازها در زندگی', difficulty:3, hours:14, tests:100, priority:'high', color:'var(--warning)' },
+{ id:'c10-3', course:'شیمی', grade:10, ch:3, name:'آب آهنگ زندگی', difficulty:3, hours:14, tests:100, priority:'high', color:'var(--warning)' },
+];
+
+// --- تحلیل فصول یازدهم ---
+const CHAPTERS_11 = [
+// حسابان یازدهم
+{ id:'h11-1', course:'حسابان', grade:11, ch:1, name:'جبر و معادله درجه دو', difficulty:3, hours:12, tests:110, priority:'high', color:'var(--primary)' },
+{ id:'h11-2', course:'حسابان', grade:11, ch:2, name:'تابع', difficulty:4, hours:14, tests:120, priority:'high', color:'var(--primary)' },
+{ id:'h11-3', course:'حسابان', grade:11, ch:3, name:'توابع نمایی و لگاریتمی', difficulty:4, hours:14, tests:120, priority:'high', color:'var(--primary)' },
+{ id:'h11-4', course:'حسابان', grade:11, ch:4, name:'مثلثات', difficulty:5, hours:16, tests:130, priority:'high', color:'var(--primary)' },
+{ id:'h11-5', course:'حسابان', grade:11, ch:5, name:'حد و پیوستگی', difficulty:5, hours:16, tests:130, priority:'high', color:'var(--primary)' },
+// آمار و احتمال یازدهم
+{ id:'a11-1', course:'آمار', grade:11, ch:1, name:'آشنایی با آمار', difficulty:2, hours:6, tests:50, priority:'low', color:'var(--info)' },
+{ id:'a11-2', course:'آمار', grade:11, ch:2, name:'احتمال', difficulty:3, hours:10, tests:80, priority:'medium', color:'var(--info)' },
+{ id:'a11-3', course:'آمار', grade:11, ch:3, name:'آمار توصیفی', difficulty:2, hours:6, tests:50, priority:'low', color:'var(--info)' },
+// هندسه یازدهم
+{ id:'g11-1', course:'هندسه', grade:11, ch:1, name:'دایره', difficulty:3, hours:10, tests:80, priority:'medium', color:'var(--purple)' },
+{ id:'g11-2', course:'هندسه', grade:11, ch:2, name:'تبدیلات هندسی', difficulty:3, hours:10, tests:80, priority:'medium', color:'var(--purple)' },
+{ id:'g11-3', course:'هندسه', grade:11, ch:3, name:'روابط طولی در مثلث', difficulty:3, hours:10, tests:80, priority:'medium', color:'var(--purple)' },
+// فیزیک یازدهم
+{ id:'p11-1', course:'فیزیک', grade:11, ch:1, name:'الکتریسیته ساکن', difficulty:4, hours:14, tests:120, priority:'high', color:'var(--success)' },
+{ id:'p11-2', course:'فیزیک', grade:11, ch:2, name:'جریان الکتریکی و مدارها', difficulty:4, hours:14, tests:120, priority:'high', color:'var(--success)' },
+{ id:'p11-3', course:'فیزیک', grade:11, ch:3, name:'مغناطیس', difficulty:3, hours:10, tests:80, priority:'high', color:'var(--success)' },
+{ id:'p11-4', course:'فیزیک', grade:11, ch:4, name:'القای الکترومغناطیسی', difficulty:4, hours:12, tests:100, priority:'high', color:'var(--success)' },
+// شیمی یازدهم
+{ id:'c11-1', course:'شیمی', grade:11, ch:1, name:'قدر هدایای زمینی را بدانیم', difficulty:3, hours:14, tests:100, priority:'high', color:'var(--warning)' },
+{ id:'c11-2', course:'شیمی', grade:11, ch:2, name:'در پی غذای سالم', difficulty:4, hours:16, tests:110, priority:'high', color:'var(--warning)' },
+{ id:'c11-3', course:'شیمی', grade:11, ch:3, name:'پوشاک نیازی پایان‌ناپذیر', difficulty:3, hours:14, tests:100, priority:'high', color:'var(--warning)' },
+];
+
+const ALL_CHAPTERS = [...CHAPTERS_10, ...CHAPTERS_11];
+
+// --- دروس و رنگ‌ها ---
+const COURSES = [
+{ name: 'ریاضی دهم', emoji: '📐', color: 'var(--primary)', bg: 'var(--primary-light)', grade: 10 },
+{ name: 'فیزیک دهم', emoji: '⚡', color: 'var(--success)', bg: 'var(--success-light)', grade: 10 },
+{ name: 'شیمی دهم', emoji: '🧪', color: 'var(--warning)', bg: 'var(--warning-light)', grade: 10 },
+{ name: 'حسابان یازدهم', emoji: '📊', color: 'var(--primary)', bg: 'var(--primary-light)', grade: 11 },
+{ name: 'آمار یازدهم', emoji: '📉', color: 'var(--info)', bg: 'var(--info-light)', grade: 11 },
+{ name: 'هندسه یازدهم', emoji: '📏', color: 'var(--purple)', bg: 'var(--purple-light)', grade: 11 },
+{ name: 'فیزیک یازدهم', emoji: '🔋', color: 'var(--success)', bg: 'var(--success-light)', grade: 11 },
+{ name: 'شیمی یازدهم', emoji: '⚗️', color: 'var(--warning)', bg: 'var(--warning-light)', grade: 11 },
+];
+
+// --- برنامه ۸ هفته‌ای ---
+// هر هفته شامل ۷ روز. هر روز شامل آرایه‌ای از تسک‌ها
+// نوع روز: gym (باشگاه) / full (کامل) / review (مرور)
+// شنبه=0, یکشنبه=1, دوشنبه=2, سه‌شنبه=3, چهارشنبه=4, پنج‌شنبه=5, جمعه=6
+
+const DAY_NAMES = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+const GYM_DAYS = [0, 2, 4, 6]; // شنبه، دوشنبه، چهارشنبه، جمعه
+
+/**
+* برنامه ۸ هفته‌ای واقع‌بینانه
+* هفته ۱-۲: دهم (ریاضی + فیزیک تمرکز اصلی)
+* هفته ۳-۴: دهم (شیمی + تکمیل ریاضی و فیزیک)
+* هفته ۵-۶: یازدهم (حسابان + فیزیک)
+* هفته ۷-۸: یازدهم (شیمی + تکمیل + هندسه/آمار)
+*/
+
+const WEEKLY_PLAN = [
+// ========== هفته ۱ (۵ تا ۱۱ مرداد) ==========
+{
+label: 'هفته ۱ • ۵ تا ۱۱ مرداد',
+focus: 'ریاضی دهم (فصل ۱ و ۲) + فیزیک دهم (فصل ۱)',
+days: [
+{ // شنبه ۵ مرداد - باشگاه
+type: 'gym',
+tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۱: مجموعه‌ها', detail: 'فیلم ماز + جزوه‌نویسی مجموعه‌ها', time: '۲ ساعت', course: 'ریاضی', tests: 0, hours: 2 },
+{ title: 'ریاضی ۱۰ - فصل ۱: الگو و دنباله', detail: 'مطالعه از خیلی سبز + حل مثال‌ها', time: '۱.۵ ساعت', course: 'ریاضی', tests: 20, hours: 1.5 },
+{ title: 'تست فصل ۱ ریاضی', detail: 'حل تست از خیلی سبز', time: '۱ ساعت', course: 'ریاضی', tests: 30, hours: 1 },
+]
+},
+{ // یکشنبه ۶ مرداد - کامل
+type: 'full',
+tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۲: مثلثات (بخش ۱)', detail: 'فیلم ماز + جزوه‌نویسی نسبت‌های مثلثاتی', time: '۲.۵ ساعت', course: 'ریاضی', tests: 0, hours: 2.5 },
+{ title: 'ریاضی ۱۰ - فصل ۲: حل مثال', detail: 'حل مثال‌های خیلی سبز', time: '۱.۵ ساعت', course: 'ریاضی', tests: 20, hours: 1.5 },
+{ title: 'فیزیک ۱۰ - فصل ۱', detail: 'فیلم ماز اندازه‌گیری + جزوه', time: '۲ ساعت', course: 'فیزیک', tests: 0, hours: 2 },
+{ title: 'تست فیزیک فصل ۱', detail: 'حل تست خیلی سبز', time: '۱.۵ ساعت', course: 'فیزیک', tests: 30, hours: 1.5 },
+]
+},
+{ // دوشنبه ۷ مرداد - باشگاه
+type: 'gym',
+tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۲: مثلثات (بخش ۲)', detail: 'دایره مثلثاتی + توابع مثلثاتی', time: '۲ ساعت', course: 'ریاضی', tests: 0, hours: 2 },
+{ title: 'تست مثلثات', detail: 'تست از خیلی سبز', time: '۱.۵ ساعت', course: 'ریاضی', tests: 40, hours: 1.5 },
+{ title: 'مرور فصل ۱ ریاضی', detail: 'مرور جزوه + تست‌های اشتباه', time: '۱ ساعت', course: 'ریاضی', tests: 10, hours: 1 },
+]
+},
+{ // سه‌شنبه ۸ مرداد - کامل
+type: 'full',
+tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۲: مثلثات (بخش ۳)', detail: 'روابط مثلثاتی + فیلم ماز', time: '۲.۵ ساعت', course: 'ریاضی', tests: 0, hours: 2.5 },
+{ title: 'تست جامع مثلثات', detail: 'تست ترکیبی خیلی سبز', time: '۲ ساعت', course: 'ریاضی', tests: 50, hours: 2 },
+{ title: 'فیزیک ۱۰ - فصل ۲ (بخش ۱)', detail: 'چگالی + فشار - فیلم ماز', time: '۲ ساعت', course: 'فیزیک', tests: 0, hours: 2 },
+{ title: 'تست فیزیک فصل ۲', detail: 'تست ابتدایی خیلی سبز', time: '۱ ساعت', course: 'فیزیک', tests: 20, hours: 1 },
+]
+},
+{ // چهارشنبه ۹ مرداد - باشگاه
+type: 'gym',
+tasks: [
+{ title: 'فیزیک ۱۰ - فصل ۲ (بخش ۲)', detail: 'فشار در شاره‌ها + ارشمیدس', time: '۲ ساعت', course: 'فیزیک', tests: 0, hours: 2 },
+{ title: 'تست فیزیک فصل ۲', detail: 'ادامه تست خیلی سبز', time: '۱.۵ ساعت', course: 'فیزیک', tests: 30, hours: 1.5 },
+{ title: 'مرور سریع مثلثات', detail: 'مرور فرمول‌ها + ۱۰ تست', time: '۱ ساعت', course: 'ریاضی', tests: 10, hours: 1 },
+]
+},
+{ // پنج‌شنبه ۱۰ مرداد - کامل (+ مرور هفتگی)
+type: 'review',
+tasks: [
+{ title: 'فیزیک ۱۰ - فصل ۲ (بخش ۳)', detail: 'ادامه ویژگی‌های مواد + مسائل', time: '۲ ساعت', course: 'فیزیک', tests: 20, hours: 2 },
+{ title: 'تست جامع فیزیک فصل ۲', detail: 'تست ترکیبی', time: '۱.۵ ساعت', course: 'فیزیک', tests: 30, hours: 1.5 },
+{ title: '🔄 مرور هفتگی', detail: 'مرور ریاضی فصل ۱و۲ + فیزیک فصل ۱و۲ + تست اشتباهات', time: '۲ ساعت', course: 'مرور', tests: 20, hours: 2 },
+{ title: 'ذخیره جبرانی', detail: 'جبران عقب‌ماندگی هفته یا استراحت بیشتر', time: '۱.۵ ساعت', course: 'جبران', tests: 0, hours: 1.5 },
+]
+},
+{ // جمعه ۱۱ مرداد - باشگاه
+type: 'gym',
+tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۳: توان و ریشه (بخش ۱)', detail: 'فیلم ماز + مطالعه خیلی سبز', time: '۲ ساعت', course: 'ریاضی', tests: 0, hours: 2 },
+{ title: 'تست توان و ریشه', detail: 'تست ابتدایی', time: '۱.۵ ساعت', course: 'ریاضی', tests: 25, hours: 1.5 },
+{ title: 'مرور فرمول‌های فیزیک', detail: 'جمع‌بندی فرمول‌های فصل ۱و۲', time: '۱ ساعت', course: 'فیزیک', tests: 0, hours: 1 },
+]
+},
+]
+},
+// ========== هفته ۲ (۱۲ تا ۱۸ مرداد) ==========
+{
+label: 'هفته ۲ • ۱۲ تا ۱۸ مرداد',
+focus: 'ریاضی دهم (فصل ۳ و ۴) + فیزیک دهم (فصل ۳)',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۳: توان و ریشه (بخش ۲)', detail: 'ادامه + حل مثال', time: '۲ ساعت', course: 'ریاضی', tests: 15, hours: 2 },
+{ title: 'تست فصل ۳ ریاضی', detail: 'خیلی سبز', time: '۱.۵ ساعت', course: 'ریاضی', tests: 35, hours: 1.5 },
+{ title: 'فیزیک ۱۰ - فصل ۳: کار (بخش ۱)', detail: 'فیلم ماز - مفهوم کار', time: '۱ ساعت', course: 'فیزیک', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۴: معادلات (بخش ۱)', detail: 'فیلم ماز + جزوه معادله درجه ۱و۲', time: '۲.۵ ساعت', course: 'ریاضی', tests: 0, hours: 2.5 },
+{ title: 'تست فصل ۴ ریاضی', detail: 'خیلی سبز - معادلات', time: '۱.۵ ساعت', course: 'ریاضی', tests: 30, hours: 1.5 },
+{ title: 'فیزیک ۱۰ - فصل ۳: انرژی', detail: 'انرژی جنبشی و پتانسیل + پایستگی', time: '۲.۵ ساعت', course: 'فیزیک', tests: 15, hours: 2.5 },
+{ title: 'تست فیزیک فصل ۳', detail: 'خیلی سبز', time: '۱ ساعت', course: 'فیزیک', tests: 25, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۴: نامعادلات', detail: 'فیلم ماز + حل مثال', time: '۲ ساعت', course: 'ریاضی', tests: 10, hours: 2 },
+{ title: 'تست فصل ۴ ریاضی', detail: 'ادامه تست‌ها', time: '۱.۵ ساعت', course: 'ریاضی', tests: 30, hours: 1.5 },
+{ title: 'مرور فصل ۳ ریاضی', detail: 'مرور سریع + تست غلط', time: '۱ ساعت', course: 'ریاضی', tests: 10, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'فیزیک ۱۰ - فصل ۳: توان', detail: 'مفهوم توان + ماشین‌ها', time: '۲ ساعت', course: 'فیزیک', tests: 10, hours: 2 },
+{ title: 'تست جامع فیزیک فصل ۳', detail: 'تست ترکیبی کار، انرژی، توان', time: '۲ ساعت', course: 'فیزیک', tests: 40, hours: 2 },
+{ title: 'ریاضی ۱۰ - فصل ۵: تابع (بخش ۱)', detail: 'فیلم ماز - مفهوم تابع و نمودار', time: '۲.۵ ساعت', course: 'ریاضی', tests: 0, hours: 2.5 },
+{ title: 'تست ابتدایی تابع', detail: 'خیلی سبز', time: '۱ ساعت', course: 'ریاضی', tests: 15, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۵: تابع (بخش ۲)', detail: 'انواع تابع + دامنه و برد', time: '۲ ساعت', course: 'ریاضی', tests: 10, hours: 2 },
+{ title: 'تست تابع', detail: 'خیلی سبز', time: '۱.۵ ساعت', course: 'ریاضی', tests: 30, hours: 1.5 },
+{ title: 'مرور فرمول‌های فیزیک', detail: 'فرمول‌های فصل ۳', time: '۱ ساعت', course: 'فیزیک', tests: 0, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۵: تابع (بخش ۳)', detail: 'ترکیب توابع + وارون', time: '۲ ساعت', course: 'ریاضی', tests: 15, hours: 2 },
+{ title: 'تست جامع تابع', detail: 'تست ترکیبی', time: '۱.۵ ساعت', course: 'ریاضی', tests: 35, hours: 1.5 },
+{ title: '🔄 مرور هفتگی', detail: 'مرور فصل ۳-۵ ریاضی + فصل ۳ فیزیک', time: '۲ ساعت', course: 'مرور', tests: 20, hours: 2 },
+{ title: 'ذخیره جبرانی', detail: 'جبران یا استراحت', time: '۱.۵ ساعت', course: 'جبران', tests: 0, hours: 1.5 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'فیزیک ۱۰ - فصل ۴: دما (بخش ۱)', detail: 'فیلم ماز + جزوه - دما و دماسنج', time: '۲ ساعت', course: 'فیزیک', tests: 0, hours: 2 },
+{ title: 'تست فیزیک فصل ۴', detail: 'خیلی سبز', time: '۱.۵ ساعت', course: 'فیزیک', tests: 20, hours: 1.5 },
+{ title: 'مرور فصل ۴ ریاضی', detail: 'معادلات و نامعادلات - تست غلط', time: '۱ ساعت', course: 'ریاضی', tests: 10, hours: 1 },
+]},
+]
+},
+// ========== هفته ۳ (۱۹ تا ۲۵ مرداد) ==========
+{
+label: 'هفته ۳ • ۱۹ تا ۲۵ مرداد',
+focus: 'فیزیک دهم (فصل ۴) + شیمی دهم (فصل ۱) + ریاضی (فصل ۶و۷)',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'فیزیک ۱۰ - فصل ۴: گرما', detail: 'گرمای ویژه + تغییر حالت', time: '۲ ساعت', course: 'فیزیک', tests: 10, hours: 2 },
+{ title: 'تست فیزیک فصل ۴', detail: 'خیلی سبز', time: '۱.۵ ساعت', course: 'فیزیک', tests: 30, hours: 1.5 },
+{ title: 'شیمی ۱۰ - فصل ۱ (شروع)', detail: 'فیلم ماز + مبتکران - ساختار اتم', time: '۱ ساعت', course: 'شیمی', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۱ (بخش ۱)', detail: 'ساختار اتم + عدد اتمی و جرمی - مبتکران', time: '۲.۵ ساعت', course: 'شیمی', tests: 10, hours: 2.5 },
+{ title: 'شیمی ۱۰ - فصل ۱ (بخش ۲)', detail: 'آرایش الکترونی + جدول تناوبی', time: '۲ ساعت', course: 'شیمی', tests: 10, hours: 2 },
+{ title: 'تست شیمی فصل ۱', detail: 'مبتکران + خیلی سبز', time: '۱.۵ ساعت', course: 'شیمی', tests: 30, hours: 1.5 },
+{ title: 'فیزیک ۱۰ - مرور فصل ۴', detail: 'تست‌های تکمیلی + مسائل', time: '۱.۵ ساعت', course: 'فیزیک', tests: 25, hours: 1.5 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۱ (بخش ۳)', detail: 'ایزوتوپ + طیف - فیلم ماز', time: '۲ ساعت', course: 'شیمی', tests: 5, hours: 2 },
+{ title: 'تست جامع شیمی فصل ۱', detail: 'مبتکران + خیلی سبز', time: '۱.۵ ساعت', course: 'شیمی', tests: 30, hours: 1.5 },
+{ title: 'ریاضی ۱۰ - فصل ۶: شمارش', detail: 'فیلم ماز + خیلی سبز', time: '۱ ساعت', course: 'ریاضی', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'ریاضی ۱۰ - فصل ۶: شمارش', detail: 'اصل ضرب + ترتیب + ترکیب', time: '۲.۵ ساعت', course: 'ریاضی', tests: 15, hours: 2.5 },
+{ title: 'تست فصل ۶ ریاضی', detail: 'خیلی سبز', time: '۱.۵ ساعت', course: 'ریاضی', tests: 35, hours: 1.5 },
+{ title: 'ریاضی ۱۰ - فصل ۷: آمار و احتمال', detail: 'فیلم ماز + خیلی سبز', time: '۲ ساعت', course: 'ریاضی', tests: 10, hours: 2 },
+{ title: 'تست فصل ۷ ریاضی', detail: 'خیلی سبز', time: '۱.۵ ساعت', course: 'ریاضی', tests: 30, hours: 1.5 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۲ (بخش ۱)', detail: 'فیلم ماز + مبتکران - هوا و ترکیب', time: '۲ ساعت', course: 'شیمی', tests: 0, hours: 2 },
+{ title: 'تست شیمی فصل ۲', detail: 'مبتکران ابتدایی', time: '۱.۵ ساعت', course: 'شیمی', tests: 20, hours: 1.5 },
+{ title: 'مرور ریاضی فصل ۶و۷', detail: 'تست غلط + مرور فرمول', time: '۱ ساعت', course: 'ریاضی', tests: 10, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۲ (بخش ۲)', detail: 'واکنش‌های گازها + استوکیومتری مقدماتی', time: '۲ ساعت', course: 'شیمی', tests: 10, hours: 2 },
+{ title: 'تست شیمی فصل ۲', detail: 'ادامه تست‌ها', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: '🔄 مرور هفتگی جامع', detail: 'مرور کل ریاضی دهم + فیزیک دهم خوانده شده', time: '۲.۵ ساعت', course: 'مرور', tests: 25, hours: 2.5 },
+{ title: 'ذخیره جبرانی', detail: 'جبران یا استراحت', time: '۱ ساعت', course: 'جبران', tests: 0, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۲ (بخش ۳)', detail: 'ادامه + فیلم ماز', time: '۲ ساعت', course: 'شیمی', tests: 5, hours: 2 },
+{ title: 'تست جامع شیمی فصل ۲', detail: 'خیلی سبز + مبتکران', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: 'مرور فیزیک دهم', detail: 'فرمول‌ها + تست ترکیبی', time: '۱ ساعت', course: 'فیزیک', tests: 10, hours: 1 },
+]},
+]
+},
+// ========== هفته ۴ (۲۶ مرداد تا ۱ شهریور) ==========
+{
+label: 'هفته ۴ • ۲۶ مرداد تا ۱ شهریور',
+focus: 'شیمی دهم (فصل ۳) + شروع حسابان یازدهم (فصل ۱) + جمع‌بندی دهم',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۳ (بخش ۱)', detail: 'فیلم ماز + مبتکران - آب و ویژگی‌ها', time: '۲ ساعت', course: 'شیمی', tests: 0, hours: 2 },
+{ title: 'تست شیمی فصل ۳', detail: 'مبتکران', time: '۱.۵ ساعت', course: 'شیمی', tests: 20, hours: 1.5 },
+{ title: 'مرور ریاضی دهم (فصل ۱-۳)', detail: 'تست غلط + مرور سریع', time: '۱ ساعت', course: 'ریاضی', tests: 10, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۳ (بخش ۲)', detail: 'محلول‌ها + غلظت', time: '۲.۵ ساعت', course: 'شیمی', tests: 10, hours: 2.5 },
+{ title: 'تست شیمی فصل ۳', detail: 'ادامه', time: '۱.۵ ساعت', course: 'شیمی', tests: 30, hours: 1.5 },
+{ title: 'حسابان ۱۱ - فصل ۱ (بخش ۱)', detail: 'فیلم ماز + الگو - عبارات جبری', time: '۲.۵ ساعت', course: 'حسابان', tests: 0, hours: 2.5 },
+{ title: 'تست حسابان فصل ۱', detail: 'الگو', time: '۱ ساعت', course: 'حسابان', tests: 15, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۰ - فصل ۳ (بخش ۳)', detail: 'سختی آب + تصفیه + فیلم ماز', time: '۲ ساعت', course: 'شیمی', tests: 5, hours: 2 },
+{ title: 'تست جامع شیمی فصل ۳', detail: 'مبتکران + خیلی سبز', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: 'حسابان ۱۱ - فصل ۱ (ادامه)', detail: 'معادله درجه دو + دلتا', time: '۱ ساعت', course: 'حسابان', tests: 5, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۱ (بخش ۲)', detail: 'الگو + فیلم ماز - ریشه‌ها و ضرایب', time: '۲.۵ ساعت', course: 'حسابان', tests: 15, hours: 2.5 },
+{ title: 'تست حسابان فصل ۱', detail: 'الگو ترکیبی', time: '۲ ساعت', course: 'حسابان', tests: 40, hours: 2 },
+{ title: 'جمع‌بندی ریاضی دهم', detail: 'آزمون جامع ریاضی دهم - خیلی سبز', time: '۲ ساعت', course: 'ریاضی', tests: 40, hours: 2 },
+{ title: 'تحلیل آزمون', detail: 'بررسی پاسخ‌ها', time: '۱ ساعت', course: 'ریاضی', tests: 0, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۱ (بخش ۳)', detail: 'تکمیل فصل + مسائل ترکیبی', time: '۲ ساعت', course: 'حسابان', tests: 15, hours: 2 },
+{ title: 'تست جامع حسابان فصل ۱', detail: 'الگو', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: 'مرور شیمی دهم فصل ۱', detail: 'مرور + تست غلط', time: '۱ ساعت', course: 'شیمی', tests: 10, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: '🔄 مرور جامع نیم‌ترم دهم', detail: 'آزمون جامع فیزیک دهم + شیمی دهم', time: '۳ ساعت', course: 'مرور', tests: 40, hours: 3 },
+{ title: 'تحلیل آزمون', detail: 'بررسی نقاط ضعف', time: '۱.۵ ساعت', course: 'مرور', tests: 0, hours: 1.5 },
+{ title: 'ذخیره جبرانی', detail: 'جبران عقب‌ماندگی', time: '۲ ساعت', course: 'جبران', tests: 0, hours: 2 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'جمع‌بندی شیمی دهم', detail: 'مرور فصل ۲و۳ + تست ترکیبی', time: '۲.۵ ساعت', course: 'شیمی', tests: 20, hours: 2.5 },
+{ title: 'مرور فیزیک دهم', detail: 'فرمول‌ها + نقاط ضعف', time: '۲ ساعت', course: 'فیزیک', tests: 15, hours: 2 },
+]},
+]
+},
+// ========== هفته ۵ (۲ تا ۸ شهریور) ==========
+{
+label: 'هفته ۵ • ۲ تا ۸ شهریور',
+focus: 'حسابان یازدهم (فصل ۲ و ۳) + فیزیک یازدهم (فصل ۱)',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۲: تابع (بخش ۱)', detail: 'فیلم ماز + الگو - مفهوم تابع پیشرفته', time: '۲ ساعت', course: 'حسابان', tests: 0, hours: 2 },
+{ title: 'تست حسابان فصل ۲', detail: 'الگو ابتدایی', time: '۱.۵ ساعت', course: 'حسابان', tests: 20, hours: 1.5 },
+{ title: 'فیزیک ۱۱ - فصل ۱ (شروع)', detail: 'فیلم ماز - بار الکتریکی + قانون کولن', time: '۱ ساعت', course: 'فیزیک', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۲: تابع (بخش ۲)', detail: 'الگو - اعمال روی توابع + ترکیب', time: '۲.۵ ساعت', course: 'حسابان', tests: 10, hours: 2.5 },
+{ title: 'تست حسابان فصل ۲', detail: 'الگو ترکیبی', time: '۱.۵ ساعت', course: 'حسابان', tests: 35, hours: 1.5 },
+{ title: 'فیزیک ۱۱ - فصل ۱ (بخش ۱)', detail: 'الگو + فیلم ماز - میدان الکتریکی', time: '۲.۵ ساعت', course: 'فیزیک', tests: 10, hours: 2.5 },
+{ title: 'تست فیزیک ۱۱ فصل ۱', detail: 'الگو + خیلی سبز', time: '۱ ساعت', course: 'فیزیک', tests: 20, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۲: تابع (بخش ۳)', detail: 'وارون تابع + قدر مطلق', time: '۲ ساعت', course: 'حسابان', tests: 10, hours: 2 },
+{ title: 'تست جامع حسابان فصل ۲', detail: 'الگو', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: 'مرور حسابان فصل ۱', detail: 'تست غلط + فرمول', time: '۱ ساعت', course: 'حسابان', tests: 10, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'فیزیک ۱۱ - فصل ۱ (بخش ۲)', detail: 'الگو + فیلم ماز - پتانسیل الکتریکی + خازن', time: '۲.۵ ساعت', course: 'فیزیک', tests: 10, hours: 2.5 },
+{ title: 'تست جامع فیزیک ۱۱ فصل ۱', detail: 'الگو + خیلی سبز', time: '۲ ساعت', course: 'فیزیک', tests: 40, hours: 2 },
+{ title: 'حسابان ۱۱ - فصل ۳: نمایی و لگاریتمی (بخش ۱)', detail: 'فیلم ماز + الگو - تابع نمایی', time: '۲ ساعت', course: 'حسابان', tests: 0, hours: 2 },
+{ title: 'تست حسابان فصل ۳', detail: 'الگو ابتدایی', time: '۱ ساعت', course: 'حسابان', tests: 15, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۳ (بخش ۲)', detail: 'لگاریتم + ویژگی‌ها', time: '۲ ساعت', course: 'حسابان', tests: 10, hours: 2 },
+{ title: 'تست حسابان فصل ۳', detail: 'الگو', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: 'مرور فیزیک ۱۱ فصل ۱', detail: 'فرمول + تست غلط', time: '۱ ساعت', course: 'فیزیک', tests: 10, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۳ (بخش ۳)', detail: 'تکمیل + معادلات لگاریتمی', time: '۲ ساعت', course: 'حسابان', tests: 15, hours: 2 },
+{ title: 'تست جامع حسابان فصل ۳', detail: 'الگو ترکیبی', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: '🔄 مرور هفتگی', detail: 'مرور حسابان فصل ۱-۳ + فیزیک ۱۱ فصل ۱', time: '۲ ساعت', course: 'مرور', tests: 20, hours: 2 },
+{ title: 'ذخیره جبرانی', detail: 'جبران یا استراحت', time: '۱.۵ ساعت', course: 'جبران', tests: 0, hours: 1.5 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'فیزیک ۱۱ - فصل ۲ (بخش ۱)', detail: 'فیلم ماز + الگو - جریان الکتریکی', time: '۲ ساعت', course: 'فیزیک', tests: 0, hours: 2 },
+{ title: 'تست فیزیک ۱۱ فصل ۲', detail: 'ابتدایی', time: '۱.۵ ساعت', course: 'فیزیک', tests: 20, hours: 1.5 },
+{ title: 'مرور شیمی دهم', detail: 'مرور فرمول‌ها + نکات', time: '۱ ساعت', course: 'شیمی', tests: 5, hours: 1 },
+]},
+]
+},
+// ========== هفته ۶ (۹ تا ۱۵ شهریور) ==========
+{
+label: 'هفته ۶ • ۹ تا ۱۵ شهریور',
+focus: 'فیزیک یازدهم (فصل ۲ و ۳) + حسابان (فصل ۴)',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'فیزیک ۱۱ - فصل ۲ (بخش ۲)', detail: 'الگو + فیلم - قانون اهم + مقاومت', time: '۲ ساعت', course: 'فیزیک', tests: 10, hours: 2 },
+{ title: 'تست فیزیک ۱۱ فصل ۲', detail: 'الگو + خیلی سبز', time: '۱.۵ ساعت', course: 'فیزیک', tests: 30, hours: 1.5 },
+{ title: 'حسابان ۱۱ - فصل ۴: مثلثات (شروع)', detail: 'فیلم ماز - توابع مثلثاتی پیشرفته', time: '۱ ساعت', course: 'حسابان', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'فیزیک ۱۱ - فصل ۲ (بخش ۳)', detail: 'مدار سری و موازی + توان الکتریکی', time: '۲.۵ ساعت', course: 'فیزیک', tests: 10, hours: 2.5 },
+{ title: 'تست جامع فیزیک ۱۱ فصل ۲', detail: 'الگو ترکیبی', time: '۲ ساعت', course: 'فیزیک', tests: 40, hours: 2 },
+{ title: 'حسابان ۱۱ - فصل ۴: مثلثات (بخش ۱)', detail: 'الگو + فیلم ماز - معادلات مثلثاتی', time: '۲ ساعت', course: 'حسابان', tests: 10, hours: 2 },
+{ title: 'تست حسابان فصل ۴', detail: 'الگو', time: '۱ ساعت', course: 'حسابان', tests: 20, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۴ (بخش ۲)', detail: 'فرمول‌های مثلثاتی پیشرفته', time: '۲ ساعت', course: 'حسابان', tests: 10, hours: 2 },
+{ title: 'تست حسابان فصل ۴', detail: 'الگو', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: 'مرور فیزیک ۱۱ فصل ۱و۲', detail: 'تست غلط', time: '۱ ساعت', course: 'فیزیک', tests: 10, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۴ (بخش ۳)', detail: 'تکمیل مثلثات + مسائل ترکیبی', time: '۲.۵ ساعت', course: 'حسابان', tests: 15, hours: 2.5 },
+{ title: 'تست جامع حسابان فصل ۴', detail: 'الگو', time: '۲ ساعت', course: 'حسابان', tests: 35, hours: 2 },
+{ title: 'فیزیک ۱۱ - فصل ۳: مغناطیس (بخش ۱)', detail: 'فیلم ماز + الگو', time: '۲ ساعت', course: 'فیزیک', tests: 0, hours: 2 },
+{ title: 'تست فیزیک فصل ۳', detail: 'ابتدایی', time: '۱ ساعت', course: 'فیزیک', tests: 15, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'فیزیک ۱۱ - فصل ۳ (بخش ۲)', detail: 'نیروی مغناطیسی + القا', time: '۲ ساعت', course: 'فیزیک', tests: 10, hours: 2 },
+{ title: 'تست فیزیک ۱۱ فصل ۳', detail: 'الگو + خیلی سبز', time: '۱.۵ ساعت', course: 'فیزیک', tests: 30, hours: 1.5 },
+{ title: 'مرور حسابان فصل ۲و۳', detail: 'تست غلط', time: '۱ ساعت', course: 'حسابان', tests: 10, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: 'فیزیک ۱۱ - تکمیل فصل ۳', detail: 'تست جامع + مسائل', time: '۲ ساعت', course: 'فیزیک', tests: 25, hours: 2 },
+{ title: '🔄 مرور جامع نیم‌ترم', detail: 'آزمون جامع حسابان فصل ۱-۴ + فیزیک ۱۱ فصل ۱-۳', time: '۳ ساعت', course: 'مرور', tests: 40, hours: 3 },
+{ title: 'ذخیره جبرانی', detail: 'جبران عقب‌ماندگی', time: '۲ ساعت', course: 'جبران', tests: 0, hours: 2 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۱ (شروع)', detail: 'فیلم ماز + مبتکران - استوکیومتری', time: '۲ ساعت', course: 'شیمی', tests: 0, hours: 2 },
+{ title: 'تست شیمی ۱۱ فصل ۱', detail: 'مبتکران', time: '۱.۵ ساعت', course: 'شیمی', tests: 15, hours: 1.5 },
+{ title: 'مرور فیزیک دهم', detail: 'نقاط ضعف', time: '۱ ساعت', course: 'فیزیک', tests: 5, hours: 1 },
+]},
+]
+},
+// ========== هفته ۷ (۱۶ تا ۲۲ شهریور) ==========
+{
+label: 'هفته ۷ • ۱۶ تا ۲۲ شهریور',
+focus: 'شیمی یازدهم (فصل ۱ و ۲) + حسابان (فصل ۵) + فیزیک ۱۱ (فصل ۴)',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۱ (بخش ۲)', detail: 'مبتکران + فیلم - ترکیبات یونی و کووالانسی', time: '۲ ساعت', course: 'شیمی', tests: 10, hours: 2 },
+{ title: 'تست شیمی ۱۱ فصل ۱', detail: 'مبتکران + خیلی سبز', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: 'حسابان ۱۱ - فصل ۵: حد (شروع)', detail: 'فیلم ماز - مفهوم حد', time: '۱ ساعت', course: 'حسابان', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۵: حد (بخش ۱)', detail: 'الگو + فیلم ماز - محاسبه حد', time: '۲.۵ ساعت', course: 'حسابان', tests: 10, hours: 2.5 },
+{ title: 'تست حسابان فصل ۵', detail: 'الگو', time: '۱.۵ ساعت', course: 'حسابان', tests: 25, hours: 1.5 },
+{ title: 'شیمی ۱۱ - فصل ۱ (بخش ۳)', detail: 'تکمیل + مسائل', time: '۲ ساعت', course: 'شیمی', tests: 15, hours: 2 },
+{ title: 'تست جامع شیمی ۱۱ فصل ۱', detail: 'مبتکران', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۵ (بخش ۲)', detail: 'حد در بی‌نهایت + قضایا', time: '۲ ساعت', course: 'حسابان', tests: 10, hours: 2 },
+{ title: 'تست حسابان فصل ۵', detail: 'الگو', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: 'فیزیک ۱۱ - فصل ۴ (شروع)', detail: 'فیلم ماز - القای الکترومغناطیسی', time: '۱ ساعت', course: 'فیزیک', tests: 0, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۲ (بخش ۱)', detail: 'مبتکران + فیلم ماز - هیدروکربن‌ها', time: '۲.۵ ساعت', course: 'شیمی', tests: 5, hours: 2.5 },
+{ title: 'تست شیمی ۱۱ فصل ۲', detail: 'مبتکران', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: 'فیزیک ۱۱ - فصل ۴ (بخش ۱)', detail: 'الگو + فیلم ماز - قانون فاراده', time: '۲ ساعت', course: 'فیزیک', tests: 10, hours: 2 },
+{ title: 'تست فیزیک ۱۱ فصل ۴', detail: 'الگو', time: '۱.۵ ساعت', course: 'فیزیک', tests: 20, hours: 1.5 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'حسابان ۱۱ - فصل ۵ (بخش ۳)', detail: 'پیوستگی + تکمیل', time: '۲ ساعت', course: 'حسابان', tests: 10, hours: 2 },
+{ title: 'تست جامع حسابان فصل ۵', detail: 'الگو ترکیبی', time: '۱.۵ ساعت', course: 'حسابان', tests: 30, hours: 1.5 },
+{ title: 'مرور حسابان فصل ۴', detail: 'مثلثات - تست غلط', time: '۱ ساعت', course: 'حسابان', tests: 10, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: 'فیزیک ۱۱ - فصل ۴ (بخش ۲)', detail: 'تکمیل + تست', time: '۲ ساعت', course: 'فیزیک', tests: 25, hours: 2 },
+{ title: 'شیمی ۱۱ - فصل ۲ (بخش ۲)', detail: 'ادامه + تست', time: '۲ ساعت', course: 'شیمی', tests: 20, hours: 2 },
+{ title: '🔄 مرور هفتگی', detail: 'مرور حسابان فصل ۵ + شیمی ۱۱ + فیزیک ۱۱', time: '۲ ساعت', course: 'مرور', tests: 20, hours: 2 },
+{ title: 'ذخیره جبرانی', detail: 'جبران یا استراحت', time: '۱ ساعت', course: 'جبران', tests: 0, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۲ (بخش ۳)', detail: 'تکمیل + فیلم ماز', time: '۲ ساعت', course: 'شیمی', tests: 5, hours: 2 },
+{ title: 'تست جامع شیمی ۱۱ فصل ۲', detail: 'مبتکران + خیلی سبز', time: '۱.۵ ساعت', course: 'شیمی', tests: 30, hours: 1.5 },
+{ title: 'مرور فیزیک ۱۱', detail: 'فرمول‌ها + نقاط ضعف', time: '۱ ساعت', course: 'فیزیک', tests: 5, hours: 1 },
+]},
+]
+},
+// ========== هفته ۸ (۲۳ تا ۳۱ شهریور) ========== (۹ روز - هفته بلندتر)
+{
+label: 'هفته ۸ • ۲۳ تا ۳۱ شهریور',
+focus: 'شیمی ۱۱ (فصل ۳) + هندسه ۱۱ (خلاصه) + جمع‌بندی نهایی',
+days: [
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۳ (بخش ۱)', detail: 'فیلم ماز + مبتکران - پلیمر', time: '۲ ساعت', course: 'شیمی', tests: 0, hours: 2 },
+{ title: 'تست شیمی ۱۱ فصل ۳', detail: 'مبتکران', time: '۱.۵ ساعت', course: 'شیمی', tests: 20, hours: 1.5 },
+{ title: 'هندسه ۱۱ - فصل ۱: دایره (خلاصه)', detail: 'خیلی سبز - مرور سریع', time: '۱ ساعت', course: 'هندسه', tests: 10, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۳ (بخش ۲)', detail: 'مبتکران + فیلم', time: '۲.۵ ساعت', course: 'شیمی', tests: 15, hours: 2.5 },
+{ title: 'تست شیمی ۱۱ فصل ۳', detail: 'ادامه', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: 'هندسه ۱۱ - فصل ۱و۲', detail: 'خیلی سبز - دایره + تبدیلات', time: '۲.۵ ساعت', course: 'هندسه', tests: 25, hours: 2.5 },
+{ title: 'تست هندسه', detail: 'خیلی سبز', time: '۱ ساعت', course: 'هندسه', tests: 20, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'شیمی ۱۱ - فصل ۳ (بخش ۳)', detail: 'تکمیل', time: '۲ ساعت', course: 'شیمی', tests: 10, hours: 2 },
+{ title: 'تست جامع شیمی ۱۱ فصل ۳', detail: 'مبتکران + خیلی سبز', time: '۱.۵ ساعت', course: 'شیمی', tests: 25, hours: 1.5 },
+{ title: 'هندسه ۱۱ - فصل ۳', detail: 'روابط طولی - خلاصه', time: '۱ ساعت', course: 'هندسه', tests: 10, hours: 1 },
+]},
+{ type: 'full', tasks: [
+{ title: 'هندسه ۱۱ - تکمیل و تست', detail: 'تست جامع خیلی سبز', time: '۲ ساعت', course: 'هندسه', tests: 25, hours: 2 },
+{ title: 'فیزیک ۱۱ - جمع‌بندی فصل ۴', detail: 'تست نهایی + مسائل', time: '۲ ساعت', course: 'فیزیک', tests: 25, hours: 2 },
+{ title: 'جمع‌بندی حسابان ۱۱', detail: 'آزمون جامع حسابان', time: '۲ ساعت', course: 'حسابان', tests: 40, hours: 2 },
+{ title: 'تحلیل آزمون', detail: 'بررسی', time: '۱ ساعت', course: 'حسابان', tests: 0, hours: 1 },
+]},
+{ type: 'gym', tasks: [
+{ title: 'جمع‌بندی شیمی ۱۱', detail: 'آزمون جامع شیمی ۱۱', time: '۲ ساعت', course: 'شیمی', tests: 30, hours: 2 },
+{ title: 'تحلیل + مرور نقاط ضعف', detail: 'بررسی اشتباهات', time: '۱.۵ ساعت', course: 'شیمی', tests: 0, hours: 1.5 },
+{ title: 'جمع‌بندی فیزیک ۱۱', detail: 'آزمون جامع فیزیک ۱۱', time: '۱ ساعت', course: 'فیزیک', tests: 20, hours: 1 },
+]},
+{ type: 'review', tasks: [
+{ title: '🔄 آزمون جامع نهایی دهم', detail: 'آزمون شبیه‌ساز ریاضی+فیزیک+شیمی دهم', time: '۳ ساعت', course: 'مرور', tests: 50, hours: 3 },
+{ title: 'تحلیل آزمون', detail: 'تحلیل نقاط ضعف + برنامه مهر', time: '۲ ساعت', course: 'مرور', tests: 0, hours: 2 },
+{ title: 'ذخیره جبرانی نهایی', detail: 'تکمیل مباحث عقب‌مانده', time: '۲ ساعت', course: 'جبران', tests: 0, hours: 2 },
+]},
+{ type: 'gym', tasks: [
+{ title: '🔄 آزمون جامع نهایی یازدهم', detail: 'آزمون شبیه‌ساز حسابان+فیزیک+شیمی یازدهم', time: '۲.۵ ساعت', course: 'مرور', tests: 50, hours: 2.5 },
+{ title: 'تحلیل + برنامه‌ریزی مهر', detail: 'جمع‌بندی تابستان + اولویت‌های مهر', time: '۲ ساعت', course: 'مرور', tests: 0, hours: 2 },
+]},
+]
+},
+];
+
+// --- مرورهای برنامه‌ریزی شده ---
+const REVIEWS = [
+{ date: '۱۰ مرداد', title: 'مرور هفتگی ۱', subjects: ['ریاضی ۱۰ فصل ۱و۲', 'فیزیک ۱۰ فصل ۱و۲'], type: 'weekly' },
+{ date: '۱۷ مرداد', title: 'مرور هفتگی ۲', subjects: ['ریاضی ۱۰ فصل ۳-۵', 'فیزیک ۱۰ فصل ۳'], type: 'weekly' },
+{ date: '۲۴ مرداد', title: 'مرور هفتگی ۳ + جمع‌بندی', subjects: ['کل ریاضی دهم', 'فیزیک دهم', 'شیمی ۱۰ فصل ۱و۲'], type: 'biweekly' },
+{ date: '۱ شهریور', title: 'آزمون جامع دهم', subjects: ['ریاضی دهم', 'فیزیک دهم', 'شیمی دهم'], type: 'exam' },
+{ date: '۷ شهریور', title: 'مرور هفتگی ۵', subjects: ['حسابان فصل ۱-۳', 'فیزیک ۱۱ فصل ۱'], type: 'weekly' },
+{ date: '۱۴ شهریور', title: 'مرور جامع نیم‌ترم', subjects: ['حسابان فصل ۱-۴', 'فیزیک ۱۱ فصل ۱-۳'], type: 'biweekly' },
+{ date: '۲۱ شهریور', title: 'مرور هفتگی ۷', subjects: ['حسابان فصل ۵', 'شیمی ۱۱', 'فیزیک ۱۱ فصل ۴'], type: 'weekly' },
+{ date: '۲۸ شهریور', title: 'آزمون جامع نهایی دهم', subjects: ['ریاضی', 'فیزیک', 'شیمی دهم'], type: 'exam' },
+{ date: '۳۰ شهریور', title: 'آزمون جامع نهایی یازدهم', subjects: ['حسابان', 'فیزیک', 'شیمی یازدهم'], type: 'exam' },
+];
+
+// --- مباحث موکول به مهر ---
+const DEFERRED = [
+'آمار یازدهم (فصل ۱ و ۳) - اولویت پایین',
+'هندسه یازدهم - مرور عمیق‌تر در مهر',
+'آمار یازدهم فصل ۲ (احتمال) - تکمیل در مهر',
+];
+
+// ==================== STATE ====================
+
+let state = {
+completedTasks: {}, // { "w0-d0-t0": true }
+totalHoursLogged: 0,
+totalTestsLogged: 0,
+currentWeek: 0,
+currentMonth: 0, // 0 = مرداد, 1 = شهریور
+currentDayTab: 0,
+};
+
+// ==================== LOCAL STORAGE ====================
+
+function loadState() {
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved) {
+const parsed = JSON.parse(saved);
+state = { ...state, ...parsed };
+}
+} catch (e) {
+console.warn('خطا در بارگذاری اطلاعات ذخیره شده', e);
+}
+}
+
+function saveState() {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+} catch (e) {
+console.warn('خطا در ذخیره اطلاعات', e);
+}
+}
+
+// ==================== UTILITY ====================
+
+function showToast(msg) {
+const toast = document.getElementById('toast');
+toast.textContent = msg;
+toast.classList.add('show');
+setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function getTaskKey(weekIdx, dayIdx, taskIdx) {
+return `w${weekIdx}-d${dayIdx}-t${taskIdx}`;
+}
+
+function calcStats() {
+let done = 0, hours = 0, tests = 0, total = 0;
+WEEKLY_PLAN.forEach((week, wi) => {
+week.days.forEach((day, di) => {
+day.tasks.forEach((task, ti) => {
+total++;
+const key = getTaskKey(wi, di, ti);
+if (state.completedTasks[key]) {
+done++;
+hours += task.hours || 0;
+tests += task.tests || 0;
+}
+});
+});
+});
+return { done, hours: Math.round(hours * 10) / 10, tests, total };
+}
+
+function calcCourseProgress(courseName) {
+let done = 0, total = 0;
+WEEKLY_PLAN.forEach((week, wi) => {
+week.days.forEach((day, di) => {
+day.tasks.forEach((task, ti) => {
+if (task.course === courseName ||
+(courseName === 'ریاضی دهم' && task.course === 'ریاضی') ||
+(courseName === 'فیزیک دهم' && task.course === 'فیزیک' && wi < 4) ||
+(courseName === 'شیمی دهم' && task.course === 'شیمی' && wi < 5) ||
+(courseName === 'حسابان یازدهم' && task.course === 'حسابان') ||
+(courseName === 'فیزیک یازدهم' && task.course === 'فیزیک' && wi >= 4) ||
+(courseName === 'شیمی یازدهم' && task.course === 'شیمی' && wi >= 5) ||
+(courseName === 'هندسه یازدهم' && task.course === 'هندسه') ||
+(courseName === 'آمار یازدهم' && task.course === 'آمار')
+) {
+total++;
+if (state.completedTasks[getTaskKey(wi, di, ti)]) done++;
+}
+});
+});
+});
+return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+// ==================== THEME ====================
+
+function toggleTheme() {
+const html = document.documentElement;
+const current = html.getAttribute('data-theme');
+const next = current === 'dark' ? 'light' : 'dark';
+html.setAttribute('data-theme', next);
+localStorage.setItem('theme', next);
+document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+function initTheme() {
+const saved = localStorage.getItem('theme');
+if (saved) {
+document.documentElement.setAttribute('data-theme', saved);
+document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+}
+
+// ==================== PAGE NAVIGATION ====================
+
+function switchPage(pageName) {
+document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+document.getElementById(`page-${pageName}`).classList.add('active');
+document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+event.currentTarget.classList.add('active');
+
+if (pageName === 'dashboard') renderDashboard();
+if (pageName === 'daily') renderDaily();
+if (pageName === 'weekly') renderWeekly();
+if (pageName === 'reviews') renderReviews();
+if (pageName === 'stats') renderStats();
+
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== RENDER: DASHBOARD ====================
+
+function renderDashboard() {
+const stats = calcStats();
+
+// Days left
+const today = new Date();
+const end = new Date(2025, 8, 22); // تقریبی ۳۱ شهریور
+const daysLeft = Math.max(0, Math.ceil((end - today) / (1000 * 60 * 60 * 24)));
+
+document.getElementById('statDaysLeft').textContent = daysLeft;
+document.getElementById('statDone').textContent = stats.done;
+document.getElementById('statHours').textContent = stats.hours;
+document.getElementById('statTests').textContent = stats.tests;
+
+const overallPercent = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
+document.getElementById('overallPercent').textContent = overallPercent + '%';
+document.getElementById('overallBar').style.width = overallPercent + '%';
+
+// Course cards
+const grid = document.getElementById('coursesGrid');
+grid.innerHTML = '';
+
+COURSES.forEach(c => {
+const percent = calcCourseProgress(c.name);
+const gradients = {
+'var(--primary)': 'var(--gradient-primary)',
+'var(--success)': 'var(--gradient-success)',
+'var(--warning)': 'var(--gradient-warning)',
+'var(--info)': 'var(--gradient-info)',
+'var(--purple)': 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+};
+const grad = gradients[c.color] || 'var(--gradient-primary)';
+
+grid.innerHTML += `
+<div class="course-card">
+<div class="course-header">
+<div class="course-info">
+<div class="course-emoji" style="background: ${c.bg};">${c.emoji}</div>
+<div>
+<div class="course-name">${c.name}</div>
+<div class="course-grade">پایه ${c.grade === 10 ? 'دهم' : 'یازدهم'}</div>
+</div>
+</div>
+<div class="course-percent" style="color: ${c.color};">${percent}%</div>
+</div>
+<div class="course-progress-bar">
+<div class="course-progress-fill" style="width: ${percent}%; background: ${grad};"></div>
+</div>
+</div>
+`;
+});
+}
+
+// ==================== RENDER: DAILY ====================
+
+function renderDaily() {
+const tabsEl = document.getElementById('dayTabs');
+const contentEl = document.getElementById('dailyContent');
+
+// Create tabs for current week's days
+const week = WEEKLY_PLAN[state.currentWeek];
+if (!week) return;
+
+tabsEl.innerHTML = '';
+week.days.forEach((day, idx) => {
+const isActive = idx === state.currentDayTab ? 'active' : '';
+const typeEmoji = day.type === 'gym' ? '🏋️' : day.type === 'review' ? '🔄' : '📖';
+tabsEl.innerHTML += `
+<button class="tab-btn ${isActive}" onclick="selectDay(${idx})">${DAY_NAMES[idx]} ${typeEmoji}</button>
+`;
+});
+
+// Add week selector
+tabsEl.innerHTML = `
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;width:100%;">
+<button class="week-nav-btn" onclick="state.currentWeek=Math.max(0,state.currentWeek-1);state.currentDayTab=0;saveState();renderDaily();">→</button>
+<span style="font-weight:700;font-size:0.9rem;">${week.label}</span>
+<button class="week-nav-btn" onclick="state.currentWeek=Math.min(7,state.currentWeek+1);state.currentDayTab=0;saveState();renderDaily();">←</button>
+</div>
+` + tabsEl.innerHTML;
+
+// Render selected day
+const day = week.days[state.currentDayTab];
+if (!day) return;
+
+const typeLabels = {
+gym: { text: 'روز باشگاه • ۴.۵ ساعت مطالعه', cls: 'gym' },
+full: { text: 'روز کامل • ۷.۵ ساعت مطالعه', cls: 'full' },
+review: { text: 'روز مرور + مطالعه', cls: 'review' },
+};
+
+const typeInfo = typeLabels[day.type] || typeLabels.full;
+
+let tasksHtml = '';
+day.tasks.forEach((task, ti) => {
+const key = getTaskKey(state.currentWeek, state.currentDayTab, ti);
+const completed = state.completedTasks[key] ? 'completed' : '';
+
+tasksHtml += `
+<div class="daily-task ${completed}" onclick="toggleTask('${key}', this)">
+<div class="dt-check">${state.completedTasks[key] ? '✓' : ''}</div>
+<div class="dt-content">
+<div class="dt-title">${task.title}</div>
+<div class="dt-detail">${task.detail}${task.tests ? ` • ${task.tests} تست` : ''}</div>
+</div>
+<div class="dt-time">${task.time}</div>
+</div>
+`;
+});
+
+const totalH = day.tasks.reduce((s, t) => s + (t.hours || 0), 0);
+const totalT = day.tasks.reduce((s, t) => s + (t.tests || 0), 0);
+
+contentEl.innerHTML = `
+<div class="today-card">
+<div class="today-date-bar">
+<div class="today-date">${DAY_NAMES[state.currentDayTab]} - ${week.label.split('•')[1]?.trim() || ''}</div>
+<span class="today-type ${typeInfo.cls}">${typeInfo.text}</span>
+</div>
+<div style="display:flex;gap:16px;margin-bottom:16px;font-size:0.85rem;color:var(--text-secondary);">
+<span>⏱️ مجموع: ${totalH} ساعت</span>
+<span>📝 تست: ${totalT}</span>
+</div>
+<div class="daily-tasks">
+${tasksHtml}
+</div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+<div class="ib-title">📌 تمرکز این هفته</div>
+<p style="font-size:0.85rem;color:var(--text-secondary);">${week.focus}</p>
+</div>
+`;
+}
+
+function selectDay(idx) {
+state.currentDayTab = idx;
+saveState();
+renderDaily();
+}
+
+function toggleTask(key, el) {
+if (state.completedTasks[key]) {
+delete state.completedTasks[key];
+} else {
+state.completedTasks[key] = true;
+}
+saveState();
+renderDaily();
+renderDashboard();
+showToast(state.completedTasks[key] ? '✅ تکمیل شد!' : '↩️ برگردانده شد');
+}
+
+// ==================== RENDER: WEEKLY ====================
+
+function renderWeekly() {
+const week = WEEKLY_PLAN[state.currentWeek];
+if (!week) return;
+
+document.getElementById('weekLabel').textContent = week.label;
+
+const table = document.getElementById('weeklyTable');
+
+// Header
+let thead = '<thead><tr><th>ساعت</th>';
+DAY_NAMES.forEach((name, idx) => {
+const isGym = GYM_DAYS.includes(idx);
+thead += `<th class="${isGym ? 'gym-day' : ''}">${name} ${isGym ? '🏋️' : ''}</th>`;
+});
+thead += '</tr></thead>';
+
+// Find max tasks per day
+const maxTasks = Math.max(...week.days.map(d => d.tasks.length));
+
+let tbody = '<tbody>';
+for (let t = 0; t < maxTasks; t++) {
+tbody += `<tr><td class="time-slot">بلوک ${t + 1}</td>`;
+week.days.forEach((day, di) => {
+const task = day.tasks[t];
+if (task) {
+const key = getTaskKey(state.currentWeek, di, t);
+const done = state.completedTasks[key];
+const opacity = done ? 'opacity:0.5;text-decoration:line-through;' : '';
+tbody += `<td>
+<div class="wt-cell" style="${opacity}" onclick="toggleTask('${key}', this); renderWeekly();" title="کلیک برای تکمیل">
+<div class="wt-subject">${done ? '✅' : '⬜'} ${task.course}</div>
+<div class="wt-topic">${task.title.replace(task.course + ' - ', '').replace(task.course, '')}</div>
+<div style="font-size:0.65rem;color:var(--text-tertiary);margin-top:4px;">${task.time}${task.tests ? ' • ' + task.tests + ' تست' : ''}</div>
+</div>
+</td>`;
+} else {
+tbody += '<td><div class="wt-cell" style="background:var(--bg-tertiary);opacity:0.3;"></div></td>';
+}
+});
+tbody += '</tr>';
+}
+tbody += '</tbody>';
+
+table.innerHTML = thead + tbody;
+}
+
+function changeWeek(dir) {
+state.currentWeek = Math.max(0, Math.min(7, state.currentWeek + dir));
+saveState();
+renderWeekly();
+}
+
+// ==================== RENDER: REVIEWS ====================
+
+function renderReviews() {
+const timeline = document.getElementById('reviewTimeline');
+
+const typeColors = {
+weekly: { bg: 'var(--primary-light)', color: 'var(--primary)' },
+biweekly: { bg: 'var(--purple-light)', color: 'var(--purple)' },
+exam: { bg: 'var(--danger-light)', color: 'var(--danger)' },
+};
+
+const typeLabels = {
+weekly: 'مرور هفتگی',
+biweekly: 'مرور دوهفتگی',
+exam: 'آزمون جامع',
+};
+
+let html = '';
+
+// Deferred topics
+html += `
+<div class="honesty-box mb-24">
+<div class="hb-title">📋 مباحث موکول به مهر</div>
+<ul style="font-size:0.85rem;color:var(--text-secondary);padding-right:20px;margin-top:8px;">
+${DEFERRED.map(d => `<li style="margin-bottom:4px;">${d}</li>`).join('')}
+</ul>
+</div>
+`;
+
+REVIEWS.forEach(r => {
+const tc = typeColors[r.type] || typeColors.weekly;
+html += `
+<div class="review-item">
+<div class="review-date-badge" style="background:${tc.bg};">
+<div class="review-day-num" style="color:${tc.color};">${r.date.split(' ')[0]}</div>
+<div class="review-month">${r.date.split(' ')[1] || ''}</div>
+</div>
+<div class="review-content">
+<div class="review-title">${r.title}</div>
+<div style="font-size:0.75rem;margin-bottom:8px;">
+<span class="badge" style="background:${tc.bg};color:${tc.color};">${typeLabels[r.type]}</span>
+</div>
+<div class="review-subjects">
+${r.subjects.map(s => `<span class="review-chip" style="background:var(--bg-tertiary);color:var(--text-secondary);">${s}</span>`).join('')}
+</div>
+</div>
+</div>
+`;
+});
+
+timeline.innerHTML = html;
+}
+
+// ==================== RENDER: STATS ====================
+
+function renderStats() {
+renderAnalysis();
+renderProgressChart();
+renderCalendar();
+}
+
+function switchStatTab(tabName) {
+document.querySelectorAll('#page-stats .tab-content').forEach(t => t.classList.remove('active'));
+document.getElementById(`statTab-${tabName}`).classList.add('active');
+document.querySelectorAll('#page-stats > .tabs .tab-btn').forEach(b => b.classList.remove('active'));
+event.currentTarget.classList.add('active');
+}
+
+function renderAnalysis() {
+renderAnalysisTable('analysis10', CHAPTERS_10);
+renderAnalysisTable('analysis11', CHAPTERS_11);
+}
+
+function switchAnalysis(grade) {
+document.getElementById('analysisContent10').classList.toggle('active', grade === '10');
+document.getElementById('analysisContent11').classList.toggle('active', grade === '11');
+document.querySelectorAll('#analysisTabs .tab-btn').forEach(b => b.classList.remove('active'));
+event.currentTarget.classList.add('active');
+}
+
+function renderAnalysisTable(containerId, chapters) {
+const container = document.getElementById(containerId);
+
+const priorityLabels = {
+high: { text: 'بالا', cls: 'high' },
+medium: { text: 'متوسط', cls: 'medium' },
+low: { text: 'پایین', cls: 'low' },
+deferred: { text: 'موکول', cls: 'deferred' },
+};
+
+let html = `
+<table class="analysis-table">
+<thead>
+<tr>
+<th>درس</th>
+<th>فصل</th>
+<th>نام</th>
+<th>سختی</th>
+<th>ساعت</th>
+<th>تست</th>
+<th>اولویت</th>
+</tr>
+</thead>
+<tbody>
+`;
+
+chapters.forEach(ch => {
+const pl = priorityLabels[ch.priority];
+let diffDots = '';
+for (let i = 1; i <= 5; i++) {
+const active = i <= ch.difficulty ? 'active' : '';
+const hard = i >= 4 && i <= ch.difficulty ? 'hard' : '';
+diffDots += `<span class="diff-dot ${active} ${hard}"></span>`;
+}
+
+html += `
+<tr>
+<td><strong>${ch.course}</strong></td>
+<td>${ch.ch}</td>
+<td style="text-align:right;font-size:0.8rem;">${ch.name}</td>
+<td><div class="difficulty-bar">${diffDots}</div></td>
+<td>${ch.hours}</td>
+<td>${ch.tests}</td>
+<td><span class="priority-badge ${pl.cls}">${pl.text}</span></td>
+</tr>
+`;
+});
+
+html += '</tbody></table>';
+container.innerHTML = html;
+}
+
+function renderProgressChart() {
+const stats = calcStats();
+
+// Summary
+const summaryGrid = document.getElementById('summaryGrid');
+summaryGrid.innerHTML = `
+<div class="summary-card">
+<div class="sc-icon">📚</div>
+<div class="sc-value">${stats.total}</div>
+<div class="sc-label">کل تسک‌ها</div>
+</div>
+<div class="summary-card">
+<div class="sc-icon">✅</div>
+<div class="sc-value text-success">${stats.done}</div>
+<div class="sc-label">تکمیل شده</div>
+</div>
+<div class="summary-card">
+<div class="sc-icon">⏱️</div>
+<div class="sc-value text-primary">${stats.hours}</div>
+<div class="sc-label">ساعت مطالعه</div>
+</div>
+<div class="summary-card">
+<div class="sc-icon">📝</div>
+<div class="sc-value text-warning">${stats.tests}</div>
+<div class="sc-label">تست زده شده</div>
+</div>
+<div class="summary-card">
+<div class="sc-icon">📊</div>
+<div class="sc-value" style="color:var(--danger);">${stats.total - stats.done}</div>
+<div class="sc-label">باقیمانده</div>
+</div>
+<div class="summary-card">
+<div class="sc-icon">🎯</div>
+<div class="sc-value text-primary">${stats.total > 0 ? Math.round((stats.done/stats.total)*100) : 0}%</div>
+<div class="sc-label">درصد کلی</div>
+</div>
+`;
+
+// Progress bars
+const chart = document.getElementById('progressChart');
+const colors = {
+'ریاضی دهم': 'var(--gradient-primary)',
+'فیزیک دهم': 'var(--gradient-success)',
+'شیمی دهم': 'var(--gradient-warning)',
+'حسابان یازدهم': 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+'آمار یازدهم': 'var(--gradient-info)',
+'هندسه یازدهم': 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+'فیزیک یازدهم': 'linear-gradient(135deg, #10b981, #34d399)',
+'شیمی یازدهم': 'linear-gradient(135deg, #f59e0b, #fbbf24)',
+};
+
+chart.innerHTML = COURSES.map(c => {
+const p = calcCourseProgress(c.name);
+return `
+<div class="bar-row">
+<div class="bar-label">${c.emoji} ${c.name.split(' ')[0]}</div>
+<div class="bar-track">
+<div class="bar-fill" style="width:${Math.max(p, 2)}%;background:${colors[c.name] || 'var(--gradient-primary)'};">
+${p > 10 ? p + '%' : ''}
+</div>
+${p <= 10 ? `<span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:0.72rem;font-weight:700;color:var(--text-secondary);">${p}%</span>` : ''}
+</div>
+</div>
+`;
+}).join('');
+
+// Hours chart per week
+const hoursChart = document.getElementById('hoursChart');
+hoursChart.innerHTML = WEEKLY_PLAN.map((week, wi) => {
+let weekHours = 0;
+week.days.forEach((day, di) => {
+day.tasks.forEach((task, ti) => {
+if (state.completedTasks[getTaskKey(wi, di, ti)]) {
+weekHours += task.hours || 0;
+}
+});
+});
+const maxH = 45;
+const w = Math.min(100, (weekHours / maxH) * 100);
+return `
+<div class="bar-row">
+<div class="bar-label">هفته ${wi + 1}</div>
+<div class="bar-track">
+<div class="bar-fill" style="width:${Math.max(w, 1)}%;background:var(--gradient-primary);">
+${weekHours > 5 ? Math.round(weekHours) + ' ساعت' : ''}
+</div>
+${weekHours <= 5 ? `<span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:0.72rem;color:var(--text-secondary);">${Math.round(weekHours)} ساعت</span>` : ''}
+</div>
+</div>
+`;
+}).join('');
+}
+
+// ==================== CALENDAR ====================
+
+function renderCalendar() {
+const months = ['مرداد ۱۴۰۴', 'شهریور ۱۴۰۴'];
+document.getElementById('monthTitle').textContent = months[state.currentMonth];
+
+const grid = document.getElementById('calGrid');
+
+// Day names
+let html = DAY_NAMES.map(n => `<div class="cal-day-name">${n.charAt(0)}</div>`).join('');
+
+// Days
+const daysInMonth = state.currentMonth === 0 ? 31 : 31;
+// مرداد ۱۴۰۴ شروع: شنبه ۵ام روز اول برنامه
+// فرض ساده: مرداد از شنبه شروع می‌شود (تقریبی)
+const startOffset = state.currentMonth === 0 ? 0 : 2; // offset for first day of month
+
+for (let i = 0; i < startOffset; i++) {
+html += '<div class="cal-day"></div>';
+}
+
+for (let d = 1; d <= daysInMonth; d++) {
+const dayOfWeek = (startOffset + d - 1) % 7;
+const isGym = GYM_DAYS.includes(dayOfWeek);
+const isInPlan = state.currentMonth === 0 ? d >= 5 : true;
+
+let classes = 'cal-day';
+if (isGym && isInPlan) classes += ' gym';
+if (!isInPlan) classes += ' rest';
+
+html += `<div class="${classes}" title="${DAY_NAMES[dayOfWeek]} ${d} ${months[state.currentMonth]}">${d}</div>`;
+}
+
+grid.innerHTML = html;
+}
+
+function changeMonth(dir) {
+state.currentMonth = Math.max(0, Math.min(1, state.currentMonth + dir));
+saveState();
+renderCalendar();
+document.getElementById('monthTitle').textContent = ['مرداد ۱۴۰۴', 'شهریور ۱۴۰۴'][state.currentMonth];
+}
+
+// ==================== EXPORT ====================
+
+function exportData() {
+const data = JSON.stringify(state, null, 2);
+const blob = new Blob([data], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'summer1404_backup.json';
+a.click();
+URL.revokeObjectURL(url);
+showToast('💾 فایل پشتیبان دانلود شد');
+}
+
+// ==================== INIT ====================
+
+function init() {
+initTheme();
+loadState();
+renderDashboard();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
 
 </body>
 </html>
